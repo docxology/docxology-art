@@ -28,7 +28,6 @@ from __future__ import annotations
 import argparse
 import http.client
 import json
-import mimetypes
 import os
 import re
 import sys
@@ -292,7 +291,7 @@ def _upload_file(
     target = parts.path.rstrip("/") + "/" + urllib.parse.quote(path.name, safe="")
     if parts.query:
         target += "?" + parts.query
-    content_type = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+    content_type = "application/octet-stream"
 
     connection = http.client.HTTPSConnection(
         parts.hostname, parts.port, timeout=timeout
