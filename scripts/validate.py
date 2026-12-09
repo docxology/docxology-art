@@ -1,0 +1,300 @@
+#!/usr/bin/env python3
+"""Validate the archive catalog end to end.
+
+Checks metadata identity, every local image and thumbnail (size, dimensions,
+optional SHA-256), manifest completeness, generated statistics, and the site
+data bundle.  Exits nonzero with a bounded error list so CI and local runs fail
+loudly instead of shipping a broken viewer.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scripts.common import format_bytes, read_json, sha256_file  # noqa: E402
+from scripts.image_probe import detect_format, image_dimensions  # noqa: E402
+
+SITE_ASSIGNMENT = re.compile(r"window\.DOCXOLOGY_ART\s*=\s*(\{.*\})\s*;\s*$", re.S)
+ERROR_LIMIT = 25
+
+
+def _check_image(
+    root: Path,
+    entry: dict,
+    label: str,
+    errors: list[str],
+    *,
+    verify_hash: bool,
+) -> int:
+    rel = str(entry.get("file") or "")
+    if not rel.startswith("images/"):
+        errors.append(f"{label}: file must be a repository-relative images/ path, got {rel!r}")
+        return 0
+    path = root / rel
+    if not path.is_file():
+        errors.append(f"{label}: missing file {rel}")
+        return 0
+    size = path.stat().st_size
+    if entry.get("bytes") != size:
+        errors.append(f"{label}: bytes {entry.get('bytes')} != on-disk {size}")
+    dimensions = image_dimensions(path)
+    if dimensions is None:
+        errors.append(f"{label}: unreadable image header {rel}")
+        return size
+    if (entry.get("width"), entry.get("height")) != dimensions:
+        errors.append(
+            f"{label}: dimensions {entry.get('width')}x{entry.get('height')} != on-disk "
+            f"{dimensions[0]}x{dimensions[1]}"
+        )
+    expected_format = entry.get("format")
+    actual_format = detect_format(path)
+    if expected_format and actual_format != expected_format:
+        errors.append(f"{label}: format {expected_format!r} != detected {actual_format!r}")
+    if verify_hash:
+        actual_hash = sha256_file(path)
+        if entry.get("sha256") != actual_hash:
+            errors.append(f"{label}: sha256 mismatch for {rel}")
+    return size
+
+
+def _recompute_top_tags(records: list[dict], limit: int = 60) -> list[dict]:
+    counts = Counter(tag for record in records for tag in record.get("tags", []))
+    ordered = sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:limit]
+    return [{"tag": tag, "count": count} for tag, count in ordered]
+
+
+def validate(
+    root: Path, *, verify_hash: bool = False, allow_incomplete: bool = False
+) -> tuple[list[str], dict]:
+    errors: list[str] = []
+    data_dir = root / "data"
+
+    def load(name: str) -> object:
+        path = data_dir / name
+        try:
+            return read_json(path)
+        except FileNotFoundError:
+            errors.append(f"missing {path.relative_to(root)}")
+        except json.JSONDecodeError as exc:
+            errors.append(f"invalid JSON in {path.relative_to(root)}: {exc}")
+        return None
+
+    artworks_payload = load("artworks.json")
+    collections_payload = load("collections.json")
+    manifest_payload = load("image-manifest.json")
+    stats_payload = load("stats.json")
+    index_payload = load("artworks-index.json")
+
+    records = []
+    if isinstance(artworks_payload, dict):
+        records = list(artworks_payload.get("artworks") or [])
+    elif artworks_payload is not None:
+        errors.append("artworks.json: top level must be an object")
+
+    if artworks_payload is not None and artworks_payload.get("count") != len(records):
+        errors.append(
+            f"artworks.json: count {artworks_payload.get('count')} != records {len(records)}"
+        )
+    ids = [str(record.get("id")) for record in records]
+    if len(ids) != len(set(ids)):
+        errors.append("artworks.json: duplicate artwork ids")
+    for record in records:
+        photo_id = str(record.get("id"))
+        for field in ("title", "slug", "highres", "thumb", "collections"):
+            if field not in record:
+                errors.append(f"artwork {photo_id}: missing {field}")
+        highres = record.get("highres") or {}
+        thumb = record.get("thumb") or {}
+        if not str(highres.get("url", "")).startswith("https://"):
+            errors.append(f"artwork {photo_id}: highres.url is not https")
+        if not str(thumb.get("url", "")).startswith("https://"):
+            errors.append(f"artwork {photo_id}: thumb.url is not https")
+        if highres.get("file") and not str(highres["file"]).startswith("images/highres/"):
+            errors.append(f"artwork {photo_id}: highres.file has an unexpected path")
+        if thumb.get("file") and not str(thumb["file"]).startswith("images/thumbs/"):
+            errors.append(f"artwork {photo_id}: thumb.file has an unexpected path")
+
+    images: dict = {}
+    manifest_totals = {"highres_bytes": 0, "thumb_bytes": 0}
+    if isinstance(manifest_payload, dict):
+        images = manifest_payload.get("images") or {}
+        if manifest_payload.get("count") != len(records):
+            errors.append(
+                f"image-manifest.json: count {manifest_payload.get('count')} != artworks {len(records)}"
+            )
+        failures = manifest_payload.get("failures") or []
+        if failures and not allow_incomplete:
+            errors.append(f"image-manifest.json: {len(failures)} failed downloads")
+        if not manifest_payload.get("complete") and not allow_incomplete:
+            errors.append("image-manifest.json: complete is false")
+        for photo_id in ids:
+            if photo_id not in images:
+                errors.append(f"image-manifest.json: missing artwork {photo_id}")
+        for photo_id, entry in images.items():
+            if photo_id not in set(ids):
+                errors.append(f"image-manifest.json: unknown artwork {photo_id}")
+            highres_bytes = _check_image(
+                root,
+                {**entry, "file": entry.get("file")},
+                f"highres {photo_id}",
+                errors,
+                verify_hash=verify_hash,
+            )
+            manifest_totals["highres_bytes"] += highres_bytes
+            thumb = entry.get("thumb") or {}
+            manifest_totals["thumb_bytes"] += _check_image(
+                root,
+                thumb,
+                f"thumb {photo_id}",
+                errors,
+                verify_hash=verify_hash,
+            )
+        if isinstance(manifest_payload.get("totals"), dict):
+            for key, value in manifest_totals.items():
+                if manifest_payload["totals"].get(key) != value:
+                    errors.append(
+                        f"image-manifest.json: totals.{key} {manifest_payload['totals'].get(key)} "
+                        f"!= on-disk {value}"
+                    )
+
+    collection_defs = []
+    if isinstance(collections_payload, dict):
+        collection_defs = list(collections_payload.get("collections") or [])
+        if collections_payload.get("count") != len(collection_defs):
+            errors.append(
+                f"collections.json: count {collections_payload.get('count')} != {len(collection_defs)}"
+            )
+        seen_slugs = set()
+        for collection in collection_defs:
+            slug = str(collection.get("slug"))
+            if slug in seen_slugs:
+                errors.append(f"collections.json: duplicate slug {slug}")
+            seen_slugs.add(slug)
+            members = set(collection.get("member_ids") or [])
+            if not members <= set(ids):
+                errors.append(f"collections.json: {slug} references unknown artwork ids")
+            if collection.get("count") != len(members):
+                errors.append(f"collections.json: {slug} count does not match member_ids")
+    for collection in collection_defs:
+        slug = collection.get("slug")
+        for record in records:
+            labels = {item.get("slug") for item in record.get("collections", [])}
+            if slug in labels:
+                if str(record["id"]) not in set(collection.get("member_ids") or []):
+                    errors.append(f"collections.json: {slug} missing member {record['id']}")
+
+    if isinstance(stats_payload, dict):
+        if stats_payload.get("count") != len(records):
+            errors.append("stats.json: count does not match artworks.json")
+        if stats_payload.get("image_count") != len(images):
+            errors.append("stats.json: image_count does not match image-manifest.json")
+        if stats_payload.get("tag_count") != len({tag for record in records for tag in record.get("tags", [])}):
+            errors.append("stats.json: tag_count does not match metadata")
+        if stats_payload.get("top_tags") != _recompute_top_tags(records):
+            errors.append("stats.json: top_tags is stale; rebuild the site")
+        if isinstance(stats_payload.get("totals"), dict) and images:
+            if stats_payload["totals"].get("highres_bytes") != manifest_totals["highres_bytes"]:
+                errors.append("stats.json: highres_bytes total does not match image files")
+            if stats_payload["totals"].get("thumb_bytes") != manifest_totals["thumb_bytes"]:
+                errors.append("stats.json: thumb_bytes total does not match image files")
+        orientations = stats_payload.get("orientations") or {}
+        if images and sum(orientations.values()) != len(records):
+            errors.append("stats.json: orientation counts do not sum to the artwork count")
+        stats_collections = {item.get("slug"): item.get("count") for item in stats_payload.get("collections", [])}
+        for collection in collection_defs:
+            if stats_collections.get(collection.get("slug")) != collection.get("count"):
+                errors.append(f"stats.json: collection {collection.get('slug')} count is stale")
+
+    if isinstance(index_payload, dict):
+        if index_payload.get("count") != len(records):
+            errors.append("artworks-index.json: count does not match artworks.json")
+        index_ids = [str(item.get("id")) for item in index_payload.get("artworks", [])]
+        if index_ids != ids:
+            errors.append("artworks-index.json: id order or membership is stale")
+        for item in index_payload.get("artworks", []):
+            if not str(item.get("thumb", "")).startswith("images/thumbs/"):
+                errors.append(f"artworks-index.json: {item.get('id')} thumb path is not local")
+
+    site_path = data_dir / "artworks.js"
+    if not site_path.is_file():
+        errors.append("missing data/artworks.js (run scripts/build_site.py)")
+    else:
+        match = SITE_ASSIGNMENT.search(site_path.read_text(encoding="utf-8"))
+        if not match:
+            errors.append("data/artworks.js: window.DOCXOLOGY_ART assignment not found")
+        else:
+            try:
+                site = json.loads(match.group(1))
+            except json.JSONDecodeError as exc:
+                errors.append(f"data/artworks.js: invalid JSON payload: {exc}")
+                site = None
+            if isinstance(site, dict):
+                if site.get("count") != len(records):
+                    errors.append("data/artworks.js: count does not match artworks.json")
+                site_ids = [str(item.get("id")) for item in site.get("artworks", [])]
+                if site_ids != ids:
+                    errors.append("data/artworks.js: artwork ids are stale; run build_site.py")
+                for item in site.get("artworks", []):
+                    for key in ("highres", "thumb"):
+                        rel = str((item.get(key) or {}).get("file", ""))
+                        if not rel.startswith("images/"):
+                            errors.append(f"data/artworks.js: {item.get('id')} {key} is not local")
+
+    for name in ("index.html", "style.css", "app.js"):
+        if not (root / name).is_file():
+            errors.append(f"missing {name}")
+
+    summary = {
+        "root": str(root),
+        "artworks": len(records),
+        "collections": len(collection_defs),
+        "images": len(images),
+        "highres_bytes": manifest_totals["highres_bytes"],
+        "thumb_bytes": manifest_totals["thumb_bytes"],
+        "errors": errors,
+    }
+    return errors, summary
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--hash", action="store_true", help="Recompute every SHA-256 (slower)")
+    parser.add_argument(
+        "--allow-incomplete", action="store_true", help="Permit missing images for a partial preview"
+    )
+    parser.add_argument("--json", action="store_true", help="Emit machine-readable JSON")
+    args = parser.parse_args(argv)
+
+    errors, summary = validate(
+        args.root.resolve(), verify_hash=args.hash, allow_incomplete=args.allow_incomplete
+    )
+    if args.json:
+        print(json.dumps({**summary, "ok": not errors}, indent=2))
+    elif errors:
+        print(f"docxology-art validation FAILED ({len(errors)} errors)", file=sys.stderr)
+        for message in errors[:ERROR_LIMIT]:
+            print(f"  - {message}", file=sys.stderr)
+        if len(errors) > ERROR_LIMIT:
+            print(f"  ... {len(errors) - ERROR_LIMIT} more", file=sys.stderr)
+    else:
+        print("docxology-art validation OK")
+        print(f"  artworks:    {summary['artworks']}")
+        print(f"  collections: {summary['collections']}")
+        print(f"  images:      {summary['images']}")
+        print(
+            "  high-res:    "
+            f"{format_bytes(summary['highres_bytes'])} + thumbs {format_bytes(summary['thumb_bytes'])}"
+        )
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

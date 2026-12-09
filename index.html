@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Local, dependency-free viewer for the docxology art archive: pen-and-ink drawings, diagrams, and lettering works by Daniel Ari Friedman.">
+  <title>DOCXOLOGY ART — Local Archive</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="data/artworks.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#gallery-section">Skip to the gallery</a>
+
+  <noscript>
+    <p class="notice">This viewer needs JavaScript to render the archive. The metadata remains available in <code>data/artworks.js</code>.</p>
+  </noscript>
+
+  <header class="site-header">
+    <div class="masthead">
+      <div class="brand">
+        <p class="eyebrow">Local archive</p>
+        <h1 class="site-title">DOCXOLOGY <span>ART</span></h1>
+        <p class="site-subtitle">Pen-and-ink drawings, diagrams, and lettering by Daniel Ari Friedman.</p>
+      </div>
+      <div class="masthead-meta">
+        <p class="work-count"><strong id="header-count">0</strong><span>works</span></p>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme: light</button>
+      </div>
+    </div>
+
+    <form id="filters" class="filters" role="search" autocomplete="off">
+      <div class="field field-search">
+        <label for="search">Search</label>
+        <input id="search" name="search" type="search" placeholder="Title, description, tag…" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="collection-filter">Collection</label>
+        <select id="collection-filter" name="collection">
+          <option value="">All collections</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="decade-filter">Decade</label>
+        <select id="decade-filter" name="decade">
+          <option value="">All decades</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="tag-filter">Tag</label>
+        <select id="tag-filter" name="tag">
+          <option value="">All tags</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="orientation-filter">Orientation</label>
+        <select id="orientation-filter" name="orientation">
+          <option value="">All orientations</option>
+          <option value="landscape">Landscape</option>
+          <option value="portrait">Portrait</option>
+          <option value="square">Square</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="sort">Sort</label>
+        <select id="sort" name="sort">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="title-asc">Title A–Z</option>
+          <option value="title-desc">Title Z–A</option>
+          <option value="views">Most viewed</option>
+          <option value="random">Random</option>
+        </select>
+      </div>
+      <button id="reset-filters" class="button button-ghost" type="button">Reset</button>
+    </form>
+
+    <p id="results" class="results" role="status" aria-live="polite" aria-atomic="true">Loading archive…</p>
+  </header>
+
+  <main id="main">
+    <div id="data-warning" class="notice" hidden>
+      <strong>The archive data has not been built.</strong>
+      Run <code>python3 scripts/build_site.py</code> and reload this page.
+    </div>
+
+    <section id="collections" class="collections" aria-labelledby="collections-heading">
+      <div class="section-heading">
+        <h2 id="collections-heading">Collections</h2>
+        <p>Curated themes. Choose one to filter the archive.</p>
+      </div>
+      <div id="collection-list" class="collection-grid"></div>
+    </section>
+
+    <section id="gallery-section" class="gallery-section" aria-labelledby="gallery-heading">
+      <h2 id="gallery-heading" class="visually-hidden">Artwork gallery</h2>
+      <div id="gallery" class="gallery"></div>
+      <div id="empty-state" class="empty-state" hidden>
+        <h3>No works match these filters.</h3>
+        <p>Try a broader search, or clear the filters to see the whole archive.</p>
+        <button id="empty-reset" class="button" type="button">Clear filters</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <section>
+        <h2>Provenance</h2>
+        <p>Metadata and source images come from the public
+          <a href="https://github.com/docxology/docxology" target="_blank" rel="noopener noreferrer">docxology/docxology</a>
+          repository. This viewer is generated from the private archive checkout and makes no network requests while you browse.</p>
+      </section>
+      <section>
+        <h2>License</h2>
+        <p>Each image is published under a
+          <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution-NonCommercial</a>
+          license (CC BY-NC 2.0 or 4.0, per the individual work); attribution is required and commercial use is not permitted. The exact license appears in every work's detail view. See
+          <a href="LICENSE-IMAGES.md">LICENSE-IMAGES.md</a> for the image terms and the repository license for the metadata.</p>
+        <p id="license-summary" class="muted"></p>
+      </section>
+      <section>
+        <h2>Archive</h2>
+        <p><strong id="archive-size">—</strong> of local high-resolution images and thumbnails.</p>
+        <p>Generated <time id="generated-at">unknown</time>.</p>
+      </section>
+    </div>
+    <p class="footer-fineprint">Built with the Python standard library and plain HTML, CSS, and JavaScript. No external fonts, scripts, images, or trackers.</p>
+  </footer>
+
+  <dialog id="detail" class="detail" aria-labelledby="detail-title">
+    <article class="detail-shell">
+      <header class="detail-toolbar">
+        <p id="detail-position" class="detail-position"></p>
+        <div class="detail-nav">
+          <button id="detail-prev" class="button button-ghost" type="button">← Previous</button>
+          <button id="detail-next" class="button button-ghost" type="button">Next →</button>
+          <button id="detail-close" class="button" type="button">Close</button>
+        </div>
+      </header>
+      <div class="detail-layout">
+        <button id="detail-image-button" class="detail-figure" type="button" aria-pressed="false" aria-label="Toggle full-size image">
+          <img id="detail-image" alt="" decoding="async">
+          <span id="detail-image-fallback" class="image-fallback" hidden>Image unavailable</span>
+        </button>
+        <div class="detail-info">
+          <h2 id="detail-title" class="detail-title"></h2>
+          <p id="detail-date" class="detail-date"></p>
+          <dl class="fact-grid">
+            <div class="fact"><dt>Dimensions</dt><dd id="detail-dimensions">—</dd></div>
+            <div class="fact"><dt>File size</dt><dd id="detail-size">—</dd></div>
+            <div class="fact"><dt>Views</dt><dd id="detail-views">—</dd></div>
+            <div class="fact"><dt>License</dt><dd id="detail-license">—</dd></div>
+          </dl>
+          <p id="detail-description" class="detail-description"></p>
+          <section class="detail-section">
+            <h3>Tags</h3>
+            <div id="detail-tags" class="chip-list"></div>
+          </section>
+          <section class="detail-section">
+            <h3>Collections</h3>
+            <div id="detail-collections" class="chip-list"></div>
+          </section>
+          <p class="detail-source-wrap">
+            <a id="detail-source" class="detail-source" href="" target="_blank" rel="noopener noreferrer">View on Flickr ↗</a>
+          </p>
+        </div>
+      </div>
+    </article>
+  </dialog>
+</body>
+</html>

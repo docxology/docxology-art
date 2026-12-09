@@ -1,0 +1,69 @@
+{
+  "generated_at": "2026-06-01",
+  "source": "flickr.people.getPublicPhotos",
+  "count": 3,
+  "artworks": [
+    {
+      "id": "1001",
+      "title": "Markov Blanket Study",
+      "desc": "A pen-and-ink sketch of a Markov blanket.",
+      "tags": ["activeinference", "drawing", "sketch"],
+      "date": "2024-05-02 10:00:00",
+      "date_upload": "2024-05-02 12:00:00",
+      "views": "42",
+      "media": "photo",
+      "thumb": "https://example.test/1001.jpg",
+      "flickr_url": "https://www.flickr.com/photos/example/1001",
+      "sizes": {
+        "Medium 640": "https://example.test/1001_z.jpg",
+        "Large 2048": "https://example.test/1001_k.jpg",
+        "X-Large 3K": "https://example.test/1001_3k.jpg",
+        "X-Large 4K": "https://example.test/1001_4k.jpg",
+        "Original": "https://example.test/1001_o.jpg"
+      },
+      "license": "14",
+      "license_name": "CC BY-NC 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/"
+    },
+    {
+      "id": "1002",
+      "title": "Free Energy Diagram",
+      "desc": "Prediction error and free energy.",
+      "tags": ["sketch", "physics"],
+      "date": "2023-11-14 09:30:00",
+      "date_upload": "2023-11-14 11:30:00",
+      "views": "18",
+      "media": "photo",
+      "thumb": "https://example.test/1002.jpg",
+      "flickr_url": "https://www.flickr.com/photos/example/1002",
+      "sizes": {
+        "Medium 640": "https://example.test/1002_z.jpg",
+        "Large 2048": "https://example.test/1002_k.jpg",
+        "X-Large 3K": "https://example.test/1002_3k.jpg"
+      },
+      "license": "14",
+      "license_name": "CC BY-NC 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/"
+    },
+    {
+      "id": "1003",
+      "title": "A Poem for Sleep",
+      "desc": "Handwritten verse in pen and ink.",
+      "tags": ["lettering", "poem"],
+      "date": "2022-01-03 20:15:00",
+      "date_upload": "2022-01-03 21:15:00",
+      "views": "7",
+      "media": "photo",
+      "thumb": "https://example.test/1003.jpg",
+      "flickr_url": "https://www.flickr.com/photos/example/1003",
+      "sizes": {
+        "Medium 640": "https://example.test/1003_z.jpg",
+        "Large 1600": "https://example.test/1003_h.jpg",
+        "Large 2048": "https://example.test/1003_k.jpg"
+      },
+      "license": "14",
+      "license_name": "CC BY-NC 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/"
+    }
+  ]
+}

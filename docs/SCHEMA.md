@@ -1,0 +1,225 @@
+# Data contract
+
+All generated files are UTF-8 JSON (or JavaScript assigning a global) with
+repository-relative image paths.  Writers use temp-file + `os.replace`, so a
+reader never sees a partial file.  The pipeline is split into three independent
+stages, each owning one file set:
+
+| Stage | Script | Owned outputs |
+| --- | --- | --- |
+| Metadata | `scripts/sync_artworks.py` | `data/artworks.json`, `data/artworks-index.json`, `data/collections.json` |
+| Images | `scripts/fetch_images.py` | `data/image-manifest.json`, `images/highres/*.jpg`, `images/thumbs/*.jpg` |
+| Site | `scripts/build_site.py` | `data/artworks.js`, `data/stats.json` |
+
+`scripts/validate.py` reads every output and fails on any missing, duplicate,
+stale, or unreadable entry.
+
+## `data/artworks.json`
+
+```json
+{
+  "schema_version": "docxology-art.artworks.v1",
+  "generated_at": "2026-12-09T00:00:00Z",
+  "source": {
+    "repository": "docxology/docxology",
+    "artworks_path": "data/artworks.json",
+    "collections_path": "pages/ART_COLLECTIONS.md",
+    "count": 943,
+    "source_generated_at": "2026-12-08T00:00:00Z"
+  },
+  "count": 943,
+  "artworks": [
+    {
+      "id": "55349041831",
+      "title": "Solstice (Turning Point)",
+      "desc": "Once per year ...",
+      "tags": ["solstice", "summersolstice"],
+      "date": "2026-06-21 14:25:06",
+      "date_upload": "2026-06-21 21:27:06",
+      "views": "323",
+      "media": "photo",
+      "flickr_url": "https://www.flickr.com/photos/43693624@N07/55349041831",
+      "license": "14",
+      "license_name": "CC BY-NC 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "slug": "solstice-turning-point",
+      "year": 2026,
+      "decade": "2020s",
+      "month": "2026-06",
+      "tag_count": 14,
+      "highres": {
+        "tier": "X-Large 4K",
+        "url": "https://live.staticflickr.com/...",
+        "file": "images/highres/55349041831.jpg"
+      },
+      "thumb": {
+        "tier": "Medium 640",
+        "url": "https://live.staticflickr.com/...",
+        "file": "images/thumbs/55349041831.jpg"
+      },
+      "collections": [{"slug": "lettering-verse", "title": "Lettering & Verse"}],
+      "sizes": {"Original": "https://..."}
+    }
+  ]
+}
+```
+
+Records are ordered newest upload first, matching the source export.  `sizes`
+is the untouched Flickr remote-size map; the local archive never depends on it
+at runtime.  `highres` is the selected tier for the configured fetch policy;
+`thumb` is always the 640px grid preview when Flickr offers it.
+
+## `data/artworks-index.json`
+
+Compact navigation index derived from the master file:
+
+```json
+{
+  "schema_version": "docxology-art.index.v1",
+  "generated_at": "2026-12-09T00:00:00Z",
+  "count": 943,
+  "fields": ["id", "title", "tags", "date", "year", "decade", "slug", "thumb", "highres", "collections"],
+  "artworks": [
+    {
+      "id": "55349041831",
+      "title": "Solstice (Turning Point)",
+      "tags": ["solstice"],
+      "date": "2026-06-21 14:25:06",
+      "year": 2026,
+      "decade": "2020s",
+      "slug": "solstice-turning-point",
+      "thumb": "images/thumbs/55349041831.jpg",
+      "highres": "images/highres/55349041831.jpg",
+      "collections": ["lettering-verse"]
+    }
+  ]
+}
+```
+
+## `data/collections.json`
+
+```json
+{
+  "schema_version": "docxology-art.collections.v1",
+  "generated_at": "2026-12-09T00:00:00Z",
+  "source_sha256": "...",
+  "count": 6,
+  "collections": [
+    {
+      "slug": "active-inference",
+      "title": "Active Inference",
+      "intro": "Drawings of the free-energy principle...",
+      "tags": ["activeinference", "freeenergy"],
+      "keywords": ["Active Inference", "Free Energy"],
+      "count": 84,
+      "member_ids": ["55349041831"]
+    }
+  ]
+}
+```
+
+A work joins a collection when any normalized Flickr tag is listed in the
+collection's `tags`, or any `keywords` phrase occurs in the title.  Matching is
+case-insensitive; tag whitespace is removed before comparison.  The source of
+truth remains `pages/ART_COLLECTIONS.md` in the public repository; the sync
+stage records its SHA-256 so curation changes are visible in review.
+
+## `data/image-manifest.json`
+
+```json
+{
+  "schema_version": "docxology-art.images.v1",
+  "generated_at": "2026-12-09T00:00:00Z",
+  "tier": "4k",
+  "count": 943,
+  "complete": true,
+  "totals": {"highres_bytes": 123, "thumb_bytes": 45},
+  "images": {
+    "55349041831": {
+      "file": "images/highres/55349041831.jpg",
+      "width": 4096,
+      "height": 2575,
+      "bytes": 1772757,
+      "sha256": "...",
+      "format": "jpeg",
+      "tier": "X-Large 4K",
+      "source_url": "https://live.staticflickr.com/...",
+      "thumb": {
+        "file": "images/thumbs/55349041831.jpg",
+        "width": 640,
+        "height": 402,
+        "bytes": 95000,
+        "sha256": "...",
+        "format": "jpeg",
+        "tier": "Medium 640",
+        "source_url": "https://live.staticflickr.com/..."
+      }
+    }
+  },
+  "failures": [{"id": "123", "error": "HTTP 404"}]
+}
+```
+
+`complete` is true only when every artwork id in `data/artworks.json` has an
+entry and `failures` is empty.  `totals` sums the recorded byte counts.
+
+## `data/stats.json`
+
+```json
+{
+  "schema_version": "docxology-art.stats.v1",
+  "generated_at": "2026-12-09T00:00:00Z",
+  "count": 943,
+  "image_count": 943,
+  "years": {"min": 2009, "max": 2026},
+  "decades": [{"label": "2000s", "count": 4}],
+  "collections": [{"slug": "active-inference", "title": "Active Inference", "count": 84}],
+  "top_tags": [{"tag": "drawing", "count": 909}],
+  "orientations": {"landscape": 700, "portrait": 200, "square": 43},
+  "tag_count": 2090,
+  "license_counts": [{"name": "CC BY-NC 2.0", "count": 942}],
+  "totals": {"highres_bytes": 1, "thumb_bytes": 1, "all_bytes": 2}
+}
+```
+
+`orientations` is derived from downloaded image dimensions (width > height,
+height > width, otherwise square).  `top_tags` is the 60 most frequent tags,
+ties broken alphabetically.
+
+## `data/artworks.js`
+
+A single JavaScript assignment consumed by `index.html`:
+
+```js
+window.DOCXOLOGY_ART = {
+  "schema_version": "docxology-art.site.v1",
+  "generated_at": "2026-12-09T00:00:00Z",
+  "count": 943,
+  "stats": {},
+  "collections": [],
+  "artworks": [
+    {
+      "id": "55349041831",
+      "title": "Solstice (Turning Point)",
+      "desc": "Once per year ...",
+      "tags": ["solstice"],
+      "date": "2026-06-21 14:25:06",
+      "year": 2026,
+      "decade": "2020s",
+      "month": "2026-06",
+      "views": "323",
+      "flickr_url": "https://...",
+      "license_name": "CC BY-NC 4.0",
+      "license_url": "https://...",
+      "slug": "solstice-turning-point",
+      "collections": [{"slug": "lettering-verse", "title": "Lettering & Verse"}],
+      "highres": {"file": "images/highres/55349041831.jpg", "width": 4096, "height": 2575, "bytes": 1772757, "tier": "X-Large 4K"},
+      "thumb": {"file": "images/thumbs/55349041831.jpg", "width": 640, "height": 402, "bytes": 95000}
+    }
+  ]
+};
+```
+
+`build_site.py` fails when a record is missing from the image manifest or a
+referenced file does not exist (override with `--allow-missing` only for
+partial previews; never commit a site built that way).
