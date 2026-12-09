@@ -1,0 +1,319 @@
+{
+  "schema_version": "docxology-art.stats.v1",
+  "generated_at": "2026-12-09T16:50:58Z",
+  "count": 943,
+  "image_count": 943,
+  "years": {
+    "min": 2009,
+    "max": 2026
+  },
+  "decades": [
+    {
+      "label": "2000s",
+      "count": 26
+    },
+    {
+      "label": "2010s",
+      "count": 749
+    },
+    {
+      "label": "2020s",
+      "count": 168
+    }
+  ],
+  "collections": [
+    {
+      "slug": "neuroscience-molecular-biology",
+      "title": "Neuroscience & Molecular Biology",
+      "count": 111
+    },
+    {
+      "slug": "collective-behavior-ants",
+      "title": "Collective Behavior & Ants",
+      "count": 46
+    },
+    {
+      "slug": "sacred-geometry-kabbalistic-triangles",
+      "title": "Sacred Geometry & Kabbalistic Triangles",
+      "count": 63
+    },
+    {
+      "slug": "active-inference",
+      "title": "Active Inference",
+      "count": 8
+    },
+    {
+      "slug": "americana-seals",
+      "title": "Americana & Seals",
+      "count": 139
+    },
+    {
+      "slug": "lettering-verse",
+      "title": "Lettering & Verse",
+      "count": 31
+    }
+  ],
+  "top_tags": [
+    {
+      "tag": "drawing",
+      "count": 909
+    },
+    {
+      "tag": "ink",
+      "count": 907
+    },
+    {
+      "tag": "draw",
+      "count": 897
+    },
+    {
+      "tag": "art",
+      "count": 881
+    },
+    {
+      "tag": "paper",
+      "count": 870
+    },
+    {
+      "tag": "sketch",
+      "count": 859
+    },
+    {
+      "tag": "cartoon",
+      "count": 850
+    },
+    {
+      "tag": "pen",
+      "count": 822
+    },
+    {
+      "tag": "science",
+      "count": 814
+    },
+    {
+      "tag": "creative",
+      "count": 811
+    },
+    {
+      "tag": "doodle",
+      "count": 805
+    },
+    {
+      "tag": "philosophy",
+      "count": 799
+    },
+    {
+      "tag": "danielarifriedman",
+      "count": 701
+    },
+    {
+      "tag": "geometry",
+      "count": 693
+    },
+    {
+      "tag": "freedraw",
+      "count": 690
+    },
+    {
+      "tag": "freehand",
+      "count": 690
+    },
+    {
+      "tag": "illustration",
+      "count": 690
+    },
+    {
+      "tag": "craft",
+      "count": 688
+    },
+    {
+      "tag": "mathematics",
+      "count": 680
+    },
+    {
+      "tag": "topology",
+      "count": 680
+    },
+    {
+      "tag": "artistic",
+      "count": 675
+    },
+    {
+      "tag": "daniel",
+      "count": 658
+    },
+    {
+      "tag": "friedman",
+      "count": 654
+    },
+    {
+      "tag": "black",
+      "count": 588
+    },
+    {
+      "tag": "ari",
+      "count": 526
+    },
+    {
+      "tag": "white",
+      "count": 389
+    },
+    {
+      "tag": "red",
+      "count": 311
+    },
+    {
+      "tag": "color",
+      "count": 203
+    },
+    {
+      "tag": "abstract",
+      "count": 121
+    },
+    {
+      "tag": "symbol",
+      "count": 107
+    },
+    {
+      "tag": "hand",
+      "count": 105
+    },
+    {
+      "tag": "person",
+      "count": 105
+    },
+    {
+      "tag": "texture",
+      "count": 104
+    },
+    {
+      "tag": "usa",
+      "count": 100
+    },
+    {
+      "tag": "writing",
+      "count": 96
+    },
+    {
+      "tag": "modern",
+      "count": 93
+    },
+    {
+      "tag": "bw",
+      "count": 88
+    },
+    {
+      "tag": "font",
+      "count": 86
+    },
+    {
+      "tag": "line",
+      "count": 86
+    },
+    {
+      "tag": "words",
+      "count": 83
+    },
+    {
+      "tag": "contrast",
+      "count": 82
+    },
+    {
+      "tag": "america",
+      "count": 76
+    },
+    {
+      "tag": "cursive",
+      "count": 75
+    },
+    {
+      "tag": "biology",
+      "count": 70
+    },
+    {
+      "tag": "evolution",
+      "count": 69
+    },
+    {
+      "tag": "text",
+      "count": 68
+    },
+    {
+      "tag": "letters",
+      "count": 60
+    },
+    {
+      "tag": "curve",
+      "count": 59
+    },
+    {
+      "tag": "bio",
+      "count": 55
+    },
+    {
+      "tag": "ecology",
+      "count": 55
+    },
+    {
+      "tag": "brain",
+      "count": 54
+    },
+    {
+      "tag": "letter",
+      "count": 51
+    },
+    {
+      "tag": "symbolic",
+      "count": 49
+    },
+    {
+      "tag": "design",
+      "count": 46
+    },
+    {
+      "tag": "word",
+      "count": 45
+    },
+    {
+      "tag": "states",
+      "count": 44
+    },
+    {
+      "tag": "english",
+      "count": 43
+    },
+    {
+      "tag": "logo",
+      "count": 43
+    },
+    {
+      "tag": "united",
+      "count": 43
+    },
+    {
+      "tag": "blue",
+      "count": 42
+    }
+  ],
+  "orientations": {
+    "landscape": 566,
+    "portrait": 329,
+    "square": 48
+  },
+  "tag_count": 2090,
+  "license_counts": [
+    {
+      "name": "CC BY-NC 2.0",
+      "count": 942
+    },
+    {
+      "name": "CC BY-NC 4.0",
+      "count": 1
+    }
+  ],
+  "totals": {
+    "highres_bytes": 3043445671,
+    "thumb_bytes": 102670149,
+    "all_bytes": 3146115820
+  }
+}

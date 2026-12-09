@@ -73,6 +73,11 @@ The manifest records the tier actually used per work, so fallbacks are visible
 rather than silent. The downloader also falls back to the next candidate when
 Flickr returns 404/403/410 for a generated size.
 
+Current archive (2026-12-09): **867 works at 4K**, 20 at 3K, 33 at 2048, 9 at
+1600, 11 at 1024, and 3 old uploads that only expose 640px. The image payload is
+about **3.04 GB** of high-resolution files plus **103 MB** of local thumbnails;
+the viewer reports 2.9 GiB using binary units.
+
 Flickr's per-size secrets in an old export eventually go stale, so the static
 CDN answers `410 Gone` or `429` for generated sizes. `make resolve` reads each
 public photo's `/sizes/<size>/` page, extracts the current
