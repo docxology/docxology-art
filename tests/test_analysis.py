@@ -87,8 +87,8 @@ class AnalysisTests(unittest.TestCase):
             },
         ]
         manifest = {
-            "1": {"bytes": 2 * 1024 * 1024, "tier": "Medium 640"},
-            "2": {"bytes": 4 * 1024 * 1024, "tier": "X-Large 4K"},
+            "1": {"bytes": 2 * 1024 * 1024, "tier": "Medium 640", "width": 640, "height": 480},
+            "2": {"bytes": 4 * 1024 * 1024, "tier": "X-Large 4K", "width": 4096, "height": 4096},
         }
         metrics = {
             "1": {"brightness": 0.8, "ink": 0.1, "contrast": 0.2},
@@ -102,6 +102,7 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual([item["year"] for item in aggregates["timeline"]], [2019, 2020, 2021])
         self.assertEqual(aggregates["timeline"][1]["count"], 0)
         self.assertEqual(aggregates["tiers"], {"Medium 640": 1, "X-Large 4K": 1})
+        self.assertEqual(aggregates["orientation"], {"landscape": 1, "square": 1})
         self.assertEqual(aggregates["metrics_summary"]["median_mb"], 3.0)
         self.assertEqual(aggregates["metrics_summary"]["total_mb"], 6.0)
 

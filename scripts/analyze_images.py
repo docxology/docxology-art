@@ -125,10 +125,11 @@ def _robust_scale(values: np.ndarray, per_axis: bool = False) -> np.ndarray:
     return np.clip(scaled, -1.15, 1.15)
 
 
-def _orientation(record: dict) -> str:
+def _orientation(record: dict, manifest: dict) -> str:
     high = record.get("highres") if isinstance(record.get("highres"), dict) else {}
-    width = int(high.get("width") or 0)
-    height = int(high.get("height") or 0)
+    entry = manifest.get(str(record.get("id") or "")) or {}
+    width = int(entry.get("width") or high.get("width") or 0)
+    height = int(entry.get("height") or high.get("height") or 0)
     if width <= 0 or height <= 0:
         return "unknown"
     if width > height:
@@ -427,7 +428,7 @@ def _aggregates(
                 }
             )
 
-    orientation = Counter(_orientation(record) for record in records)
+    orientation = Counter(_orientation(record, manifest) for record in records)
     tiers = Counter(
         str(
             (manifest.get(record["id"]) or {}).get("tier")
