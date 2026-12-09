@@ -1,14 +1,34 @@
 {
   "schema_version": "docxology-art.images.v1",
-  "generated_at": "2026-12-09T15:26:50Z",
+  "generated_at": "2026-12-09T16:09:34Z",
   "tier": "4k",
-  "count": 165,
+  "count": 166,
   "complete": false,
   "totals": {
-    "highres_bytes": 64981359,
-    "thumb_bytes": 16643463
+    "highres_bytes": 67457433,
+    "thumb_bytes": 16726727
   },
   "images": {
+    "49095617763": {
+      "file": "images/highres/49095617763.jpg",
+      "width": 4095,
+      "height": 2802,
+      "bytes": 2476074,
+      "sha256": "e39bc3016689c6d9c7d2bdb52b4929ece72415cbe4abcf9add7abd9c45679ce2",
+      "format": "jpeg",
+      "tier": "X-Large 4K",
+      "source_url": "https://www.flickr.com/photo_download.gne?size=4k&id=49095617763&secret=f9bd8d3ed9",
+      "thumb": {
+        "file": "images/thumbs/49095617763.jpg",
+        "width": 640,
+        "height": 438,
+        "bytes": 83264,
+        "sha256": "1647957741ebfb835bdc3e7702e940f2fd8b1e8234da4d605ac7a93680827378",
+        "format": "jpeg",
+        "tier": "Local 640",
+        "source_url": "https://www.flickr.com/photo_download.gne?size=4k&id=49095617763&secret=f9bd8d3ed9"
+      }
+    },
     "49229228946": {
       "file": "images/highres/49229228946.jpg",
       "width": 2264,

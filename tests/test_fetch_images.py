@@ -288,6 +288,53 @@ class FetchTests(unittest.TestCase):
         self.assertIn("Failed: 0", output)
         _assert_no_parts(self, self.root)
 
+    def test_resolved_download_url_is_preferred(self):
+        static_url = "https://example.test/4k.jpg"
+        resolved_url = (
+            "https://www.flickr.com/photo_download.gne?size=4k&id=9&secret=abc"
+        )
+        thumb_url = "https://example.test/thumb.jpg"
+        _write_artworks(
+            self.root,
+            [
+                _record(
+                    "9",
+                    {"X-Large 4K": static_url, "Medium 640": thumb_url},
+                )
+            ],
+        )
+        resolved_path = self.root / "data" / "flickr-downloads.json"
+        resolved_path.write_text(
+            json.dumps(
+                {
+                    "schema_version": "docxology-art.flickr-downloads.v1",
+                    "downloads": {
+                        "9": {
+                            "tier": "X-Large 4K",
+                            "size": "4k",
+                            "url": resolved_url,
+                        }
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
+        opener = FakeOpener(
+            {
+                resolved_url: JPEG,
+                static_url: (b"", 410),
+                thumb_url: JPEG,
+            }
+        )
+
+        code, _ = _run(self.root, opener, ["--resolved", str(resolved_path)])
+
+        self.assertEqual(code, 0)
+        self.assertEqual(opener.calls, [resolved_url, thumb_url])
+        entry = _manifest(self.root)["images"]["9"]
+        self.assertEqual(entry["source_url"], resolved_url)
+        self.assertEqual(entry["tier"], "X-Large 4K")
+
     def test_404_falls_back_to_next_highres_tier(self):
         first_url = "https://example.test/4k.jpg"
         second_url = "https://example.test/3k.jpg"

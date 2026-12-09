@@ -8,6 +8,7 @@ stages, each owning one file set:
 | Stage | Script | Owned outputs |
 | --- | --- | --- |
 | Metadata | `scripts/sync_artworks.py` | `data/artworks.json`, `data/artworks-index.json`, `data/collections.json` |
+| Fresh links | `scripts/resolve_flickr_downloads.py` | `data/flickr-downloads.json` |
 | Images | `scripts/fetch_images.py` | `data/image-manifest.json`, `images/highres/*.jpg`, `images/thumbs/*.jpg` |
 | Site | `scripts/build_site.py` | `data/artworks.js`, `data/stats.json` |
 
@@ -123,6 +124,38 @@ collection's `tags`, or any `keywords` phrase occurs in the title.  Matching is
 case-insensitive; tag whitespace is removed before comparison.  The source of
 truth remains `pages/ART_COLLECTIONS.md` in the public repository; the sync
 stage records its SHA-256 so curation changes are visible in review.
+
+## `data/flickr-downloads.json`
+
+Fresh per-work download links resolved from the public photo's
+`/sizes/<size>/` page.  The static CDN URLs in `sizes` go stale, so the fetcher
+prefers this map when `--resolved` is passed:
+
+```json
+{
+  "schema_version": "docxology-art.flickr-downloads.v1",
+  "generated_at": "2026-12-09T00:00:00Z",
+  "count": 943,
+  "downloads": {
+    "55349041831": {
+      "tier": "X-Large 4K",
+      "size": "4k",
+      "photo_id": "55349041831",
+      "page_url": "https://www.flickr.com/photos/43693624@N07/55349041831/sizes/4k/",
+      "url": "https://www.flickr.com/photo_download.gne?size=4k&id=55349041831&secret=...",
+      "width": 4096,
+      "height": 2575
+    }
+  },
+  "failures": [{"id": "123", "error": "no available high-resolution size"}]
+}
+```
+
+`width`/`height` are advisory (the size page may not state them); the image
+manifest's probed dimensions are authoritative.  The resolver tries the policy's
+preferred size page first, then falls back to the `/sizes/` index and the next
+available size.  `fetch_images.py --resolved` prepends the resolved URL to the
+static candidates, so a stale CDN URL is never preferred.
 
 ## `data/image-manifest.json`
 

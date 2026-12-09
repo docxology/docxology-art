@@ -22,15 +22,17 @@ repository is the high-resolution working archive and offline browser.
 
 ```sh
 make sync     # refresh metadata from the public repository
-make fetch    # download missing high-res images + thumbnails (resumable)
+make resolve  # resolve current Flickr download links (stale size secrets)
+make fetch    # download missing high-res images + local thumbnails (resumable)
 make site     # rebuild data/artworks.js and data/stats.json
 make check    # validate metadata, files, hashes, stats, and site bundle
 make serve    # http://127.0.0.1:8000
 ```
 
-`make fetch WORKERS=8` controls download concurrency. The fetch stage is
-resumable: rerunning it skips verified files and retries only missing or failed
-ones. `make test` runs the standard-library unit tests.
+`make fetch WORKERS=8` controls download concurrency; the default one-request-
+per-second spacing is deliberate because Flickr throttles generated renditions.
+The fetch stage is resumable: rerunning it skips verified files and retries only
+missing or failed ones. `make test` runs the standard-library unit tests.
 
 The viewer also works when `index.html` is opened directly from disk, because
 the data is loaded as a script global rather than fetched over HTTP. Serving it
@@ -71,14 +73,17 @@ The manifest records the tier actually used per work, so fallbacks are visible
 rather than silent. The downloader also falls back to the next candidate when
 Flickr returns 404/403/410 for a generated size.
 
-Flickr rate-limits generated renditions and returns `429 Too Many Requests`
-when requests arrive too quickly. The fetcher honors `Retry-After`, backs off
-with a long bounded schedule, spaces request starts with `--min-interval`
-(default 0.75s), and treats an exhausted 429 as a failure rather than silently
-downgrading to a smaller tier. `--upgrade` re-downloads entries whose recorded
-tier is below the best candidate currently available, replacing the file only
-after the better download succeeds. A complete lower-tier archive can therefore
-be built first and upgraded later when the limit clears.
+Flickr's per-size secrets in an old export eventually go stale, so the static
+CDN answers `410 Gone` or `429` for generated sizes. `make resolve` reads each
+public photo's `/sizes/<size>/` page, extracts the current
+`photo_download.gne` link, and writes `data/flickr-downloads.json`; the fetcher
+prefers those fresh download URLs. The resolver is resumable and throttled
+(one HTML request per second by default). The download endpoint is also
+throttled, honors `Retry-After`, and pauses all workers on a 429 rather than
+silently downgrading to a smaller tier. `--upgrade` re-downloads entries whose
+recorded tier is below the best candidate currently available, replacing the
+file only after the better download succeeds. A complete lower-tier archive can
+therefore be built first and upgraded later if a limit clears.
 
 ## Data contract
 

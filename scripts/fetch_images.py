@@ -32,7 +32,11 @@ except ImportError:  # direct execution: ``python3 scripts/fetch_images.py``
     import image_probe
 
 SCHEMA_VERSION = "docxology-art.images.v1"
-USER_AGENT = "docxology-art-fetch/1.0"
+USER_AGENT = (
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 "
+    "docxology-art-fetch/1.0"
+)
 CHUNK_SIZE = 1 << 16
 FALLBACK_STATUS = frozenset({403, 404, 410})
 BACKOFF_BASE = 0.5
@@ -681,6 +685,12 @@ def process_artwork(
     highres_path = highres_dir / f"{photo_id}{common.IMAGE_EXT}"
     thumb_path = thumbs_dir / f"{photo_id}{common.IMAGE_EXT}"
     high_candidates = highres_candidates(record, args.tier)
+    resolved = getattr(args, "resolved_map", {}).get(photo_id)
+    if isinstance(resolved, dict) and resolved.get("url"):
+        resolved_url = str(resolved["url"])
+        high_candidates = [
+            (str(resolved.get("tier") or "resolved"), resolved_url)
+        ] + [candidate for candidate in high_candidates if candidate[1] != resolved_url]
     thumb_candidates_list = (
         thumb_candidates(record) if thumb_mode == "remote" else []
     )
@@ -860,6 +870,12 @@ def build_parser() -> argparse.ArgumentParser:
         default="4k",
         help="high-resolution size policy (default: 4k)",
     )
+    parser.add_argument(
+        "--resolved",
+        type=Path,
+        default=None,
+        help="data/flickr-downloads.json from resolve_flickr_downloads.py",
+    )
     parser.add_argument("--workers", type=_positive_int, default=3)
     parser.add_argument("--timeout", type=_positive_float, default=60.0)
     parser.add_argument("--retries", type=_non_negative_int, default=4)
@@ -959,6 +975,9 @@ def _run_dry_run(args: argparse.Namespace, selected: list[dict]) -> int:
     for record in selected:
         photo_id = str(record.get("id") or "")
         print(f"{photo_id} highres")
+        resolved = getattr(args, "resolved_map", {}).get(photo_id)
+        if isinstance(resolved, dict) and resolved.get("url"):
+            print(f"  resolved {resolved.get('tier')} {resolved.get('url')}")
         high = highres_candidates(record, args.tier)
         if high:
             for label, url in high:
@@ -1012,6 +1031,20 @@ def main(argv: list[str] | None = None) -> int:
     artwork_ids = {
         str(record["id"]) for record in artworks if record.get("id") is not None
     }
+    args.resolved_map = {}
+    if args.resolved:
+        resolved_payload = common.read_json(Path(args.resolved), default={})
+        downloads = (
+            resolved_payload.get("downloads")
+            if isinstance(resolved_payload, dict)
+            else {}
+        )
+        if isinstance(downloads, dict):
+            args.resolved_map = {
+                str(key): value
+                for key, value in downloads.items()
+                if isinstance(value, dict)
+            }
     selected = _select(artworks, args.ids, args.limit)
 
     if args.dry_run:
