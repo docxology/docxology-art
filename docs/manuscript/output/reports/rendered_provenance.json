@@ -1,0 +1,101 @@
+{
+  "consumed_manuscript": [
+    {
+      "rendered_path": "output/web/_combined_manuscript.md",
+      "rendered_sha256": "7379ee5440fcfc76ad04445ce22ed778f7fea7d974f1b655ba4910c89dad0656",
+      "source_path": "docs/manuscript/00_abstract.md",
+      "source_sha256": "d538b5018d0a58b3d20da7017cd1198e00fc548f7ccbb6c15000849a7b887ed7"
+    },
+    {
+      "rendered_path": "output/web/_combined_manuscript.md",
+      "rendered_sha256": "7379ee5440fcfc76ad04445ce22ed778f7fea7d974f1b655ba4910c89dad0656",
+      "source_path": "docs/manuscript/01_introduction.md",
+      "source_sha256": "2b41474d4d02dcb3ebd9e96a1e5ab16f2e522b93bd71ed5b7cf6431f654f1c6b"
+    },
+    {
+      "rendered_path": "output/web/_combined_manuscript.md",
+      "rendered_sha256": "7379ee5440fcfc76ad04445ce22ed778f7fea7d974f1b655ba4910c89dad0656",
+      "source_path": "docs/manuscript/02_data_and_archive.md",
+      "source_sha256": "f0a4c6d8af8af3946b32f05c0d816ff903a33c4849d08b6e3e9dddd1e0aa381e"
+    },
+    {
+      "rendered_path": "output/web/_combined_manuscript.md",
+      "rendered_sha256": "7379ee5440fcfc76ad04445ce22ed778f7fea7d974f1b655ba4910c89dad0656",
+      "source_path": "docs/manuscript/03_methods.md",
+      "source_sha256": "ff62c77958ad480053fe7b6435c5c948ee14ef16902c83eb14aa41bb837615e3"
+    },
+    {
+      "rendered_path": "output/web/_combined_manuscript.md",
+      "rendered_sha256": "7379ee5440fcfc76ad04445ce22ed778f7fea7d974f1b655ba4910c89dad0656",
+      "source_path": "docs/manuscript/04_results.md",
+      "source_sha256": "f9d9ffd562df889cf8361f7cce7b6762170d931967743a2dcbd7c9b255604202"
+    },
+    {
+      "rendered_path": "output/web/_combined_manuscript.md",
+      "rendered_sha256": "7379ee5440fcfc76ad04445ce22ed778f7fea7d974f1b655ba4910c89dad0656",
+      "source_path": "docs/manuscript/05_reproducibility.md",
+      "source_sha256": "30c2ac24d4b43469f1ce24ba6cd6ce80d04dfed1e22ce1386cfd86e83f68d975"
+    },
+    {
+      "rendered_path": "output/web/_combined_manuscript.md",
+      "rendered_sha256": "7379ee5440fcfc76ad04445ce22ed778f7fea7d974f1b655ba4910c89dad0656",
+      "source_path": "docs/manuscript/06_limitations.md",
+      "source_sha256": "6cae29e222b52e00cf21c2fec8b28b73cf5162e84e819ea4b9d2dce1b7bbdb99"
+    },
+    {
+      "rendered_path": "output/web/_combined_manuscript.md",
+      "rendered_sha256": "7379ee5440fcfc76ad04445ce22ed778f7fea7d974f1b655ba4910c89dad0656",
+      "source_path": "docs/manuscript/07_conclusion.md",
+      "source_sha256": "5103e961725fb39175349dfa94622ebb69fe08386ae912e4d2aabcdac310ca1a"
+    },
+    {
+      "rendered_path": "output/web/_combined_manuscript.md",
+      "rendered_sha256": "7379ee5440fcfc76ad04445ce22ed778f7fea7d974f1b655ba4910c89dad0656",
+      "source_path": "docs/manuscript/99_references.md",
+      "source_sha256": "5c8e0f140fbf0e8814ae57cec8581379cc69b9b36734f71afebdcbeaaa4ea089"
+    }
+  ],
+  "evidence_files": {
+    "artifact_manifest": {
+      "path": "output/reports/artifact_manifest.json",
+      "sha256": "b043a3855d90d059bf10bcc249e6d7f189eb257a0f9debc27de2b285ffb1e427",
+      "size_bytes": 5754
+    },
+    "combined_manuscript": {
+      "path": "output/web/_combined_manuscript.md",
+      "sha256": "7379ee5440fcfc76ad04445ce22ed778f7fea7d974f1b655ba4910c89dad0656",
+      "size_bytes": 41609
+    },
+    "composition_manifest": {
+      "path": "output/reports/manuscript_composition.json",
+      "sha256": "6c4b8b1002383dfbbb9fe336ec7d0b9e831b667707712fa9a71f19d654e91b5b",
+      "size_bytes": 2299
+    },
+    "validation_report": {
+      "path": "output/reports/validation_report.json",
+      "sha256": "67fa3a0f909ba0cbabacc3358a8374716bce82174e62c3df8666ad83164d0d8b",
+      "size_bytes": 10377
+    }
+  },
+  "evidence_mode": "validated-co-snapshot-fingerprint-bridge",
+  "fingerprints": {
+    "config": {
+      "file_count": 6,
+      "sha256": "74094a17df6a12951b2e5a7bbffb720ec9f3c5635093dc710f18c14666060cff"
+    },
+    "output": {
+      "file_count": 19,
+      "sha256": "55e0808bdb5af8270a769340922e1d5245f877731bdefb6a10495d73c2dc52d5"
+    },
+    "source": {
+      "file_count": 1916,
+      "sha256": "3ee46556e3c2b534f228cc7841596b9a3c2c08633fcd46eb75d86d8ea614fb7d"
+    },
+    "stage": {
+      "file_count": 1789,
+      "sha256": "f4a985e8758a772f1d5242b45d486909b1da448a5edfc18546d47a5d7d978f18"
+    }
+  },
+  "project": "working/docxology-art",
+  "schema_version": "template-rendered-provenance-v2"
+}

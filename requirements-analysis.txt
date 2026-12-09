@@ -1,6 +1,6 @@
-# Optional visual-analysis dependencies. The viewer itself needs none of these.
-# `make analyze` runs them through uv:
-#   uv run --with numpy --with scikit-learn --with pillow python3 scripts/analyze_images.py
+# Optional analysis and manuscript-figure dependencies. The viewer needs none.
+# `make analyze` and `make figures` install these through uv.
 numpy>=2.3
 scikit-learn>=1.7
 pillow>=11
+matplotlib>=3.10

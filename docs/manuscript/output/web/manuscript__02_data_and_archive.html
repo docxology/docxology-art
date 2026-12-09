@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="Daniel Ari Friedman" />
+  <meta name="description" content="A data descriptor for 943 works, 2009–2026" />
+  <title>A Local-First Visual Archive of Pen-and-Ink Science Art:
+Metadata, High-Resolution Renditions, and On-Device Embedding
+Analysis</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+    /* CSS for citations */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+    }
+    .hanging-indent div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }@media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }  </style>
+  <script data-template-mathjax-config>
+window.MathJax = window.MathJax || {};
+window.MathJax.chtml = Object.assign({}, window.MathJax.chtml, {
+  fontURL: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-newcm-font@4.0.0/chtml/woff2",
+  dynamicPrefix: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-newcm-font@4.0.0/chtml/dynamic"
+});
+var templateMathOutput = window.MathJax.output || {};
+window.MathJax.output = Object.assign({}, templateMathOutput, {
+  displayOverflow: "scroll",
+  linebreaks: Object.assign({}, templateMathOutput.linebreaks, {
+    inline: false,
+    width: "100%",
+    lineleading: 0.5
+  })
+});
+var templateMathOptions = window.MathJax.options || {};
+window.MathJax.options = Object.assign({}, templateMathOptions, {
+  renderActions: Object.assign({}, templateMathOptions.renderActions, {
+    // Use the documented find action/MathItem extension point. MathJax 4.0.0's
+    // default finder spreads every DOM text run into push() arguments, exceeding
+    // the browser argument stack on large books even with very little math.
+    find: [10, function (doc) {
+      if (doc.processed.isSet("findMath")) return;
+      var adaptor = doc.adaptor;
+      adaptor.document = doc.document;
+      var containers = adaptor.getElements(
+        doc.options.elements || [adaptor.body(doc.document)], doc.document
+      );
+      // Retain the pinned HTMLDocument.findPosition source offsets/order
+      // (MathJax-src 4.0.0, ts/handlers/html/HTMLDocument.ts, Apache-2.0).
+      function position(nodes, item, location, delim) {
+        var parts = nodes[item.n];
+        var index = location.n;
+        var order = item.n;
+        var increment = 1 / (parts.length || 1);
+        for (var part of parts) {
+          if (index <= part[1] && adaptor.kind(part[0]) === "#text") {
+            return {i: order, node: part[0], n: Math.max(index, 0), delim: delim};
+          }
+          index -= part[1];
+          order += increment;
+        }
+        return {node: null, n: 0, delim: delim};
+      }
+      for (var jax of doc.inputJax) {
+        var list = new doc.options.MathList();
+        if (jax.processStrings) {
+          var strings = [];
+          var nodes = [];
+          for (var container of containers) {
+            var found = doc.domStrings.find(container);
+            // Append individually: neither DOM size nor expression count becomes
+            // a function argument count. Keep the scanner's complete run mapping.
+            for (var string of found[0]) strings.push(string);
+            for (var nodeList of found[1]) nodes.push(nodeList);
+          }
+          for (var item of jax.findMath(strings)) {
+            list.push(new doc.options.MathItem(
+              item.math, jax, item.display,
+              position(nodes, item, item.start, item.open),
+              position(nodes, item, item.end, item.close)
+            ));
+          }
+        } else {
+          for (var container of containers) {
+            for (var item of jax.findMath(container)) {
+              list.push(new doc.options.MathItem(
+                item.math, jax, item.display, item.start, item.end
+              ));
+            }
+          }
+        }
+        doc.math.merge(list);
+      }
+      doc.processed.set("findMath");
+    }, "", false]
+  })
+});
+window.normalizeTemplateMathJaxAria = function () {
+  document.querySelectorAll("mjx-speech[aria-roledescription]").forEach(function (node) {
+    var roleDescription = node.getAttribute("aria-roledescription") || "";
+    if (/[-]/.test(roleDescription)) {
+      node.setAttribute("aria-roledescription", "mathematical expression");
+    }
+  });
+};
+window.MathJax.startup = Object.assign({}, window.MathJax.startup, {
+  ready: function () {
+    var measuredWidth = document.documentElement.clientWidth;
+    var reflowQueued = false;
+    window.MathJax.startup.defaultReady();
+    window.templateMathJaxReflowPromise = window.MathJax.startup.promise.then(
+      window.normalizeTemplateMathJaxAria
+    );
+    function reflowDisplayMath() {
+      if (reflowQueued || document.documentElement.clientWidth === measuredWidth) return;
+      reflowQueued = true;
+      window.templateMathJaxReflowPromise = window.templateMathJaxReflowPromise
+        .catch(function () { /* A later resize may retry a failed render. */ })
+        .then(async function () {
+          var width = document.documentElement.clientWidth;
+          try {
+            // MathJax 4 MathItem.STATE.METRICS = 110. Restart from metrics
+            // after a viewport change rather than retaining old container widths.
+            await window.MathJax.startup.document.rerenderPromise(110);
+            window.normalizeTemplateMathJaxAria();
+            window.templateMathJaxReflowError = null;
+          } catch (error) {
+            window.templateMathJaxReflowError = String(error);
+            console.error("MathJax viewport reflow failed", error);
+            throw error;
+          } finally {
+            measuredWidth = width;
+            reflowQueued = false;
+          }
+        })
+        .then(reflowDisplayMath);
+      // Keep failure observable to callers without an unhandled rejection.
+      window.templateMathJaxReflowPromise.catch(function () {});
+    }
+    window.addEventListener("resize", reflowDisplayMath);
+    // Also cover a resize that happened during the initial asynchronous render.
+    window.templateMathJaxReflowPromise.then(reflowDisplayMath);
+  }
+});
+</script>
+<script defer=""
+  type="text/javascript" src="https://cdn.jsdelivr.net/npm/mathjax@4.0.0/tex-chtml.js" integrity="sha384-2BWc4dVaHADUocwKrUrK9u3iDwHxVMKXWEcoRmUkXYSFKhAsgVAYClu9ydNuo5Oz" crossorigin="anonymous"></script>
+
+<link data-template-favicon rel="icon" href="favicon.ico">
+
+<style>
+:root {
+  --brand-1: #5b6ee0;
+  --web-bg: #f8f8f8;
+  --web-surface: #ffffff;
+  --web-text: #2c3e50;
+  --web-border: #bdc3c7;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --brand-1: #7e8ce8;
+    --web-bg: #0f1420;
+    --web-surface: #161c2b;
+    --web-text: #e6eaf2;
+    --web-border: #2a3447;
+  }
+}
+.theorem-box {
+  border-left: 4px solid var(--brand-1);
+  background: var(--web-surface);
+  padding: 0.6em 1em;
+  margin: 1.1em 0;
+  border-radius: 0 4px 4px 0;
+}
+.theorem-box.definition { border-left-style: dashed; }
+.theorem-box > p:first-child { margin-top: 0; }
+.theorem-box > p:last-child { margin-bottom: 0; }
+.figure-long-description {
+  border: 1px solid var(--web-border);
+  border-radius: 4px;
+  margin-block: 0.75rem;
+  padding: 0.5rem 0.75rem;
+}
+.figure-long-description > summary { cursor: pointer; font-weight: 700; }
+.figure-long-description > p { max-width: 80ch; overflow-wrap: anywhere; }
+.figure-exact-values { max-width: 80ch; overflow-wrap: anywhere; }
+code { overflow-wrap: anywhere; word-break: break-word; }
+pre {
+  max-width: 100%;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+pre code { overflow-wrap: inherit; white-space: inherit; word-break: inherit; }
+div.sourceCode { max-width: 100%; overflow: visible; }
+pre.sourceCode { background: #2c3e50; color: #ecf0f1; }
+pre.sourceCode code,
+pre.sourceCode code span { color: inherit; }
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.math.inline {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0;
+  overflow-x: auto;
+  vertical-align: middle;
+}
+mjx-container[display="true"] { max-width: 100%; overflow-x: auto; }
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-gutter: stable;
+}
+.table-scroll:focus-visible {
+  outline: 3px solid var(--brand-1);
+  outline-offset: 3px;
+}
+.table-scroll > table { margin-block: 0; display: table; min-width: 100%; width: 100%; }
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  max-width: 100%;
+}
+
+body {
+  font-family: 'Liberation Serif', 'Times New Roman', serif;
+  line-height: 1.6;
+  width: min(100%, 800px);
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+  background-color: #f8f8f8;
+  color: #1a1a1a;
+  overflow-wrap: break-word;
+}
+
+main,
+nav,
+section,
+article,
+figure,
+figcaption {
+  min-width: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  padding: 0.65rem 0.9rem;
+  transform: translateY(-120%);
+  background-color: #1a1a1a;
+  color: #ffffff;
+  font-family: sans-serif;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.skip-link:visited {
+  color: #ffffff;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+@media (max-width: 600px) {
+  body {
+    width: 100%;
+    max-width: 100%;
+    padding: 16px;
+  }
+
+  figure img {
+    width: 100% !important;
+  }
+
+  .table-scroll > table {
+    table-layout: fixed;
+    width: 100%;
+  }
+
+  th, td {
+    padding: 4px 5px;
+    font-size: 0.85em;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  th code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
+
+@media (max-width: 800px) {
+  body {
+    width: 100%;
+    max-width: 100vw;
+    margin: 0 auto;
+  }
+}
+
+@media screen and (max-width: 800px) {
+  /* Keep resized figures proportional when the reading column constrains their width. */
+  figure img:not(table img) {
+    height: auto !important;
+  }
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: #2c3e50;
+  border-bottom: 2px solid #3498db;
+  padding-bottom: 5px;
+  overflow-wrap: anywhere;
+}
+
+code {
+  background-color: #ecf0f1;
+  padding: 2px 4px;
+  border-radius: 3px;
+  font-family: 'Liberation Mono', 'Courier New', monospace;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+pre {
+  background-color: #2c3e50;
+  color: #ecf0f1;
+  padding: 15px;
+  border-radius: 5px;
+  max-width: 100%;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+pre code {
+  background-color: transparent;
+  padding: 0;
+  border-radius: 0;
+  overflow-wrap: inherit;
+  white-space: inherit;
+  word-break: inherit;
+}
+
+div.sourceCode {
+  max-width: 100%;
+  overflow: visible;
+}
+
+pre.sourceCode {
+  background: #2c3e50;
+  color: #ecf0f1;
+}
+
+pre.sourceCode code,
+pre.sourceCode code span {
+  color: inherit;
+}
+
+pre > code.sourceCode {
+  white-space: pre-wrap;
+}
+
+pre > code.sourceCode > span {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 20px 0;
+}
+
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-gutter: stable;
+}
+
+.table-scroll:focus-visible {
+  outline: 3px solid #1f6f8b;
+  outline-offset: 3px;
+}
+
+.table-scroll > table {
+  margin-block: 0;
+  display: table;
+  min-width: 100%;
+  width: 100%;
+}
+
+figure {
+  max-width: 100%;
+  margin: 1.5rem 0;
+}
+
+th, td {
+  border: 1px solid #bdc3c7;
+  padding: 8px;
+  text-align: left;
+}
+
+th {
+  background-color: #1f6f8b;
+  color: white;
+}
+
+/* Preserve a complete inline-code header within the table's scroll region. */
+th code {
+  color: inherit;
+  background-color: transparent;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid #bdc3c7;
+  border-radius: 5px;
+  margin: 20px 0;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+a {
+  color: #b91c1c;
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.14em;
+  overflow-wrap: anywhere;
+}
+
+a:visited {
+  color: #8f1d1d;
+}
+
+a:hover {
+  text-decoration-thickness: 0.14em;
+}
+
+a:focus-visible {
+  outline: 3px solid #1f6f8b;
+  outline-offset: 3px;
+}
+
+.toc {
+  background-color: #ecf0f1;
+  padding: 20px;
+  border-radius: 5px;
+  margin-bottom: 30px;
+}
+
+.toc a,
+#TOC a {
+  color: #b91c1c;
+  display: inline-block;
+  min-height: 28px;
+  line-height: 1.5;
+  padding-block: 2px;
+}
+
+.toc li,
+#TOC li {
+  margin-block: 1px;
+}
+
+.math {
+  text-align: center;
+  margin: 20px 0;
+  font-size: 1.1em;
+}
+
+.math.inline {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0;
+  overflow-x: auto;
+  vertical-align: middle;
+}
+
+mjx-container[display="true"] {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+}
+
+.figure {
+  text-align: center;
+  margin: 30px 0;
+}
+
+.figure img {
+  max-width: 100%;
+  height: auto;
+  border: 2px solid #3498db;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+/* A reading column keeps prose comfortable, but dense scientific figures need
+   a larger inspection surface.  The rendered image remains responsive and the
+   explicit link opens its source-resolution asset without changing the PDF. */
+.figure-full-size-link {
+  color: inherit;
+  display: block;
+  max-width: 100%;
+  text-align: center;
+}
+
+.figure-full-size-link img {
+  cursor: zoom-in;
+  margin-bottom: 0.45rem;
+}
+
+.figure-full-size-label {
+  color: #1f6f8b;
+  display: inline-block;
+  font-family: sans-serif;
+  font-size: 0.875rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+  text-decoration: underline;
+  text-underline-offset: 0.14em;
+}
+
+.figure-full-size-link:focus-visible {
+  outline: 3px solid #1f6f8b;
+  outline-offset: 4px;
+}
+
+@media (min-width: 1000px) {
+  /* Wide figure links stay within the viewport but extend beyond the prose
+     column. Do not clip their labels at the narrower body boundary. */
+  .figure-full-size-link {
+    left: 50%;
+    max-width: none;
+    position: relative;
+    transform: translateX(-50%);
+    width: min(1080px, calc(100vw - 3rem));
+  }
+}
+
+.figure-caption {
+  font-style: italic;
+  color: #4b5563;
+  margin-top: 10px;
+  text-align: center;
+}
+
+.figure-long-description,
+.figure-exact-values {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+</style>
+<script data-template-source-font-loader src="assets/source-web-fonts.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 data-number="3" id="sec:data"><span
+class="header-section-number">3</span> Data and Archive</h1>
+<h2 data-number="3.1" id="source-and-scope"><span
+class="header-section-number">3.1</span> Source and scope</h2>
+<p>The archive contains every work in the public
+<code>docxology/docxology</code> artwork export snapshot dated
+2026-10-06: 943 pen-and-ink works dated 2009–2026. The export supplies
+<code>data/artworks.json</code> and the curated table
+<code>pages/ART_COLLECTIONS.md</code>; the sync stage copies the first
+and records the SHA-256 of the second. Records remain in the export’s
+newest-first order. Flickr remains the authoritative source for each
+work’s identity, original page, license, and remote size map <span
+class="citation" data-cites="flickr2026services">(<a
+href="index.html#ref-flickr2026services" role="doc-biblioref">Flickr
+2026</a>)</span>.</p>
+<p>The unit of observation is one Flickr photo record. Inclusion is
+exhaustive with respect to the export: no work is dropped for style,
+quality, resolution, or license. Three works lack a rendition larger
+than 640 pixels, and they remain in the archive with their actual tier
+recorded. The archive is a derived artifact. It does not replace the
+original Flickr records, and it does not claim to be a catalogue
+raisonné.</p>
+<h2 data-number="3.2" id="metadata"><span
+class="header-section-number">3.2</span> Metadata</h2>
+<p>Each master record preserves the source fields <code>id</code>,
+<code>title</code>, <code>desc</code>, <code>tags</code>,
+<code>date</code>, <code>date_upload</code>, <code>views</code>,
+<code>media</code>, <code>flickr_url</code>, <code>license</code>,
+<code>license_name</code>, <code>license_url</code>, and the untouched
+<code>sizes</code> map. The sync stage adds <code>slug</code>,
+<code>year</code>, <code>decade</code>, <code>month</code>,
+<code>tag_count</code>, <code>highres</code>, <code>thumb</code>, and
+<code>collections</code>. Descriptions are converted from Flickr markup
+to plain text; tags are kept as published. Year and month use the date
+taken when present and otherwise fall back to the upload date.</p>
+<p>Six curated collections organize 398 memberships across the 943
+works: Neuroscience &amp; Molecular Biology (111 works), Americana &amp;
+Seals (139), Sacred Geometry &amp; Kabbalistic Triangles (63),
+Collective Behavior &amp; Ants (46), Lettering &amp; Verse (31), and
+Active Inference (8). A work joins a collection when any normalized
+Flickr tag appears in the collection’s tag list, or when a configured
+keyword phrase occurs in the title; matching is case-insensitive.
+Collections may overlap, so the counts are not a partition of the
+archive. The archive contains 2,090 distinct tags. The most frequent
+tags are <code>drawing</code> (909 works), <code>ink</code> (907),
+<code>draw</code> (897), and <code>art</code> (881).</p>
+<p>The collection definitions, membership, and the SHA-256 of the source
+collection file live in <code>data/collections.json</code>. A curation
+change therefore changes a recorded hash instead of silently rewriting
+the archive’s history.</p>
+<h2 data-number="3.3" id="images-and-renditions"><span
+class="header-section-number">3.3</span> Images and renditions</h2>
+<p>The archive selects the largest Flickr-generated rendition up to 4096
+pixels on the long edge, in this order: X-Large 4K, X-Large 3K, Large
+2048, Large 1600, Large, and the original-size fallback. There is no
+upscaling. The fetched image is probed for format, dimensions, byte
+count, and SHA-256 before it enters
+<code>data/image-manifest.json</code>; a failed probe is a fetch
+failure, not a silent substitution. The manifest reports
+<code>complete: true</code>, 943 images, and an empty failure list.</p>
+<p>The resulting distribution is uneven because it follows Flickr’s
+available renditions fig. <a href="#fig:resolution">1</a>. In total, 867
+works are archived at X-Large 4K, 20 at X-Large 3K, 33 at Large 2048,
+nine at Large 1600, 11 at Large, and three at Medium 640. The 640-pixel
+works are retained rather than upscaled: the manifest records the tier
+actually served, which is Flickr’s Medium rendition for these three
+files. In total, 940 of the 943 renditions have a long edge of at least
+1024 pixels. The high-resolution tree occupies 3,043,445,671 bytes (3.04
+GB), and the thumbnails occupy 102,670,149 bytes (103 MB). Thumbnails
+are generated locally from the high-resolution file for 937 works and
+taken from Flickr’s Medium 640 rendition for six.</p>
+<p>The manifest also records orientation from the probed dimensions: 566
+landscape, 329 portrait, and 48 square works. These labels describe the
+image rectangle, not the composition.</p>
+<h2 data-number="3.4" id="temporal-coverage"><span
+class="header-section-number">3.4</span> Temporal coverage</h2>
+<p>Upload years span 2009–2026 with substantial gaps fig. <a
+href="#fig:timeline">2</a>. The record peaks at 186 works in 2017,
+followed by 145 in 2018 and 158 in 2019. No works carry 2011, 2024, or
+2025 upload dates, and 2026 contains one work. These are upload dates,
+not creation dates. A drawing made earlier can appear later in the
+photostream, and a year with no uploads is not a year without work.</p>
+<h2 data-number="3.5" id="duplicate-review"><span
+class="header-section-number">3.5</span> Duplicate review</h2>
+<p>The archive computes a 64-bit average hash from an 8×8 grayscale
+thumbnail and compares every pair by Hamming distance. One
+near-duplicate pair stands out: <code>49465092626</code> and
+<code>55349041831</code> have distance 0 and cosine similarity 0.9998.
+The audit also lists lower-confidence candidates at distances 1–4. Those
+are review suggestions, not confirmed duplicates and not grounds for
+deletion.</p>
+<h2 data-number="3.6" id="file-inventory"><span
+class="header-section-number">3.6</span> File inventory</h2>
+<p>tbl. <a href="#tbl:inventory">1</a> summarizes the files a reader
+needs in order to reuse or verify the release.</p>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Scrollable table: Table 1: File inventory for version 1.0.0. data/artworks.json is the master record set; the other JSON and JavaScript…"><table id="tbl:inventory" data-responsive-table="true">
+<caption>Table 1: File inventory for version 1.0.0.
+<code>data/artworks.json</code> is the master record set; the other JSON
+and JavaScript files are derived, and the two image trees hold the local
+renditions.</caption>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Path</th>
+<th>Role</th>
+<th>Scale in version 1.0.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data/artworks.json</code></td>
+<td>Master metadata records</td>
+<td>943 works</td>
+</tr>
+<tr>
+<td><code>data/artworks-index.json</code></td>
+<td>Compact navigation index</td>
+<td>943 works</td>
+</tr>
+<tr>
+<td><code>data/collections.json</code></td>
+<td>Collection definitions and membership</td>
+<td>6 collections, 398 memberships</td>
+</tr>
+<tr>
+<td><code>data/flickr-downloads.json</code></td>
+<td>Current per-work rendition links</td>
+<td>943 works</td>
+</tr>
+<tr>
+<td><code>data/image-manifest.json</code></td>
+<td>Dimensions, bytes, SHA-256, and tier</td>
+<td>943 images</td>
+</tr>
+<tr>
+<td><code>data/analysis.js</code></td>
+<td>Embeddings, projections, clusters, neighbours, metrics</td>
+<td>943 works</td>
+</tr>
+<tr>
+<td><code>data/stats.json</code></td>
+<td>Descriptive statistics and viewer distributions</td>
+<td>943 works</td>
+</tr>
+<tr>
+<td><code>data/artworks.js</code></td>
+<td>Viewer data bundle</td>
+<td>943 works</td>
+</tr>
+<tr>
+<td><code>images/highres/</code></td>
+<td>Archived high-resolution renditions</td>
+<td>943 JPEG files</td>
+</tr>
+<tr>
+<td><code>images/thumbs/</code></td>
+<td>640-pixel grid previews</td>
+<td>943 JPEG files</td>
+</tr>
+</tbody>
+</table></div>
+<p>The resolution tiers are repeated as a compact table for readers who
+need the counts without reading the figure tbl. <a
+href="#tbl:tiers">2</a>.</p>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Scrollable table: Table 2: High-resolution rendition tiers recorded in data/image-manifest.json , ordered from largest to smallest. The…"><table id="tbl:tiers" data-responsive-table="true">
+<caption>Table 2: High-resolution rendition tiers recorded in
+<code>data/image-manifest.json</code>, ordered from largest to smallest.
+The long-edge values are the nominal tier labels; the manifest’s probed
+dimensions are authoritative for each file.</caption>
+<thead>
+<tr>
+<th>Rendition tier</th>
+<th style="text-align: right;">Long edge (pixels)</th>
+<th style="text-align: right;">Works</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>X-Large 4K</td>
+<td style="text-align: right;">4096</td>
+<td style="text-align: right;">867</td>
+</tr>
+<tr>
+<td>X-Large 3K</td>
+<td style="text-align: right;">3072</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr>
+<td>Large 2048</td>
+<td style="text-align: right;">2048</td>
+<td style="text-align: right;">33</td>
+</tr>
+<tr>
+<td>Large 1600</td>
+<td style="text-align: right;">1600</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr>
+<td>Large</td>
+<td style="text-align: right;">1024</td>
+<td style="text-align: right;">11</td>
+</tr>
+<tr>
+<td>Medium 640</td>
+<td style="text-align: right;">640</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;"><strong>943</strong></td>
+</tr>
+</tbody>
+</table></div>
+<figure id="fig:resolution">
+<a class="figure-full-size-link" href="../figures/resolution.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 1, High-resolution rendition tier for the 943 archived works, ordered from largest to smallest."><img src="../figures/resolution.png" style="width:78.0%"
+data-fig-alt="Horizontal bar chart of the six archived rendition tiers. X-Large 4K has 867 works, X-Large 3K has 20, Large 2048 has 33, Large 1600 has 9, Large has 11, and Medium 640 has 3. Each bar is labelled with its count and percentage; the 4K bar dominates the chart."
+alt="Horizontal bar chart of the six archived rendition tiers. X-Large 4K has 867 works, X-Large 3K has 20, Large 2048 has 33, Large 1600 has 9, Large has 11, and Medium 640 has 3. Each bar is labelled with its count and percentage; the 4K bar dominates the chart." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
+<figcaption>Figure 1: High-resolution rendition tier
+for the 943 archived works, ordered from largest to smallest. Counts are
+the tier values recorded in <code>data/image-manifest.json</code>: 867
+X-Large 4K, 20 X-Large 3K, 33 Large 2048, nine Large 1600, 11 Large, and
+three Medium 640. The rendered figure labels each bar with its count and
+share; the 4K tier accounts for 91.9% of works, and 920 works (97.6%)
+are at least 2048 pixels on the long edge.</figcaption>
+</figure>
+<figure id="fig:timeline">
+<a class="figure-full-size-link" href="../figures/timeline.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 2, Works per upload year, 2009–2026."><img src="../figures/timeline.png" style="width:82.0%"
+data-fig-alt="Bar chart of works per upload year from 2009 to 2026 with a cumulative line. Counts are 26, 3, 0, 25, 4, 50, 75, 103, 186, 145, 158, 121, 24, 19, 3, 0, 0, and 1; the cumulative line rises to 943. The peak year is 2017 with 186 works."
+alt="Bar chart of works per upload year from 2009 to 2026 with a cumulative line. Counts are 26, 3, 0, 25, 4, 50, 75, 103, 186, 145, 158, 121, 24, 19, 3, 0, 0, and 1; the cumulative line rises to 943. The peak year is 2017 with 186 works." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
+<figcaption>Figure 2: Works per upload year,
+2009–2026. Bars show annual counts from the 943 records; the red line is
+the cumulative total, which reaches 943 in 2026. The peak is 186 works
+in 2017. Zero-height years are years without an upload in this export,
+not missing data. Upload dates are not creation dates.</figcaption>
+</figure>
+</main>
+</body>
+</html>

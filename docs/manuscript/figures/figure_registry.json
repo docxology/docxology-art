@@ -1,0 +1,32 @@
+{
+  "schema_version": "docxology-art-figure-registry-v1",
+  "figures": [
+    {
+      "caption": "Two-dimensional t-SNE projection of the 943 works from 768-dimensional Apple Vision FeaturePrint revision 2 embeddings, coloured by the 12 k-means clusters. The projection uses the first 50 PCA scores, perplexity 30, PCA initialization, 1000 iterations, and seed 42. Numbers mark cluster centres; the legend gives each cluster's tag summary and size. Axes are robustly scaled t-SNE coordinates without units, and cluster overlap is expected. Source: data/analysis.js.",
+      "filename": "embedding-map.png",
+      "generated_by": "scripts/build_manuscript_figures.py (data/analysis.js: points and clusters)",
+      "label": "fig:embedding",
+      "metadata": {
+        "alt_text": "Scatter plot of 943 works in a two-dimensional t-SNE projection, coloured by 12 k-means clusters. Numbered white boxes mark cluster centres and a side legend lists each cluster's tag summary and size. The largest cluster has 141 works and the smallest 53; overlap between clusters is visible and the axes are dimensionless."
+      }
+    },
+    {
+      "caption": "Works per upload year, 2009–2026. Bars show annual counts from the 943 records in data/artworks.js; the red line is the cumulative total, which reaches 943 in 2026. The peak is 186 works in 2017. Zero-height years are years without an upload in this export, not missing data. Upload dates are not creation dates. Source: data/artworks.js and data/stats.json.",
+      "filename": "timeline.png",
+      "generated_by": "scripts/build_manuscript_figures.py (data/artworks.js and data/stats.json: year counts)",
+      "label": "fig:timeline",
+      "metadata": {
+        "alt_text": "Bar chart of works per upload year from 2009 to 2026 with a cumulative line. Counts are 26, 3, 0, 25, 4, 50, 75, 103, 186, 145, 158, 121, 24, 19, 3, 0, 0, and 1; the cumulative line rises to 943. The peak year is 2017 with 186 works."
+      }
+    },
+    {
+      "caption": "High-resolution rendition tier for the 943 archived works, ordered from largest to smallest. Counts are the tier values recorded in data/image-manifest.json and reproduced in the viewer bundle data/artworks.js: 867 X-Large 4K, 20 X-Large 3K, 33 Large 2048, nine Large 1600, 11 Large, and three Medium 640. Bars are annotated with counts and shares; the 4K tier accounts for 91.9% of works, and 920 works (97.6%) are at least 2048 pixels on the long edge.",
+      "filename": "resolution.png",
+      "generated_by": "scripts/build_manuscript_figures.py (data/artworks.js: highres tier counts)",
+      "label": "fig:resolution",
+      "metadata": {
+        "alt_text": "Horizontal bar chart of the six archived rendition tiers. X-Large 4K has 867 works, X-Large 3K has 20, Large 2048 has 33, Large 1600 has 9, Large has 11, and Medium 640 has 3. Each bar is labelled with its count and percentage; the 4K bar dominates the chart."
+      }
+    }
+  ]
+}

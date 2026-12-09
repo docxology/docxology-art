@@ -1,7 +1,7 @@
 [project]
 name = "docxology-art"
 version = "1.0.0"
-description = "Private high-resolution archive of Daniel Ari Friedman's Flickr artworks, enriched metadata, and a local viewer."
+description = "Public high-resolution archive of Daniel Ari Friedman's Flickr artworks, enriched metadata, visual analysis, and a local viewer."
 requires-python = ">=3.11"
 license = { text = "CC-BY-NC-4.0" }
 

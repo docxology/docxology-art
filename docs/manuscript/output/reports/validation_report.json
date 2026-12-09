@@ -1,0 +1,336 @@
+{
+  "checks": {
+    "Artifact manifest": true,
+    "Enabled render outputs": true,
+    "Evidence registry": true,
+    "Figure registry": true,
+    "Markdown validation": true,
+    "Output structure": true,
+    "PDF validation": true,
+    "Project design overlays": true,
+    "Transmission bookends": true
+  },
+  "figure_issues": [],
+  "output_statistics": {
+    "detailed_validation": {
+      "directories": {
+        "data": {
+          "exists": false,
+          "file_count": 0,
+          "size_mb": "0.00"
+        },
+        "docx": {
+          "exists": false,
+          "file_count": 0,
+          "size_mb": "0.00"
+        },
+        "epub": {
+          "exists": false,
+          "file_count": 0,
+          "size_mb": "0.00"
+        },
+        "figures": {
+          "exists": true,
+          "file_count": 4,
+          "largest_file": "embedding-map.png",
+          "largest_file_path": "figures/embedding-map.png",
+          "size_mb": "0.56"
+        },
+        "llm": {
+          "exists": false,
+          "file_count": 0,
+          "size_mb": "0.00"
+        },
+        "logs": {
+          "exists": false,
+          "file_count": 0,
+          "size_mb": "0.00"
+        },
+        "pdf": {
+          "exists": true,
+          "file_count": 1,
+          "largest_file": "docxology-art_combined.pdf",
+          "largest_file_path": "pdf/docxology-art_combined.pdf",
+          "size_mb": "0.64"
+        },
+        "reports": {
+          "exists": true,
+          "file_count": 1,
+          "largest_file": "manuscript_composition.json",
+          "largest_file_path": "reports/manuscript_composition.json",
+          "size_mb": "0.00"
+        },
+        "simulations": {
+          "exists": false,
+          "file_count": 0,
+          "size_mb": "0.00"
+        },
+        "slides": {
+          "exists": false,
+          "file_count": 0,
+          "size_mb": "0.00"
+        },
+        "web": {
+          "exists": true,
+          "file_count": 13,
+          "largest_file": "source-web-fonts.js",
+          "largest_file_path": "web/assets/source-web-fonts.js",
+          "size_mb": "2.24"
+        }
+      },
+      "file_counts": {
+        "figures": 4,
+        "pdf": 1,
+        "reports": 1,
+        "web": 13
+      },
+      "inventory_mode": "stable-local-output-v1",
+      "issues_by_severity": {
+        "critical": [],
+        "info": [
+          "data/ directory is empty of stable publication artifacts"
+        ],
+        "warning": [
+          "data/ has no stable publication artifacts"
+        ]
+      },
+      "recommendations": [],
+      "structure": {
+        "directory_structure": {
+          "combined_pdf": {
+            "exists": true,
+            "readable": true,
+            "size_mb": 0.64
+          },
+          "data": {
+            "exists": false,
+            "files": 0,
+            "optional": false,
+            "required": true,
+            "size_mb": 0.0
+          },
+          "docx": {
+            "exists": false,
+            "files": 0,
+            "optional": true,
+            "required": false,
+            "size_mb": 0.0
+          },
+          "epub": {
+            "exists": false,
+            "files": 0,
+            "optional": true,
+            "required": false,
+            "size_mb": 0.0
+          },
+          "figures": {
+            "exists": true,
+            "files": 4,
+            "optional": false,
+            "readable": true,
+            "required": true,
+            "size_mb": 0.56
+          },
+          "llm": {
+            "exists": false,
+            "files": 0,
+            "optional": true,
+            "required": false,
+            "size_mb": 0.0
+          },
+          "logs": {
+            "exists": false,
+            "files": 0,
+            "optional": true,
+            "required": false,
+            "size_mb": 0.0
+          },
+          "pdf": {
+            "exists": true,
+            "files": 1,
+            "optional": false,
+            "readable": true,
+            "required": true,
+            "size_mb": 0.64
+          },
+          "reports": {
+            "exists": true,
+            "files": 1,
+            "optional": false,
+            "readable": true,
+            "required": true,
+            "size_mb": 0.0
+          },
+          "simulations": {
+            "exists": false,
+            "files": 0,
+            "optional": true,
+            "required": false,
+            "size_mb": 0.0
+          },
+          "slides": {
+            "exists": false,
+            "files": 0,
+            "optional": false,
+            "required": false,
+            "size_mb": 0.0
+          },
+          "web": {
+            "exists": true,
+            "files": 13,
+            "optional": false,
+            "readable": true,
+            "required": true,
+            "size_mb": 2.24
+          }
+        },
+        "inventory_mode": "stable-local-output-v1",
+        "issues": [],
+        "missing_files": [],
+        "suspicious_sizes": [
+          "data/ directory is empty of stable publication artifacts"
+        ],
+        "valid": true,
+        "warnings": []
+      },
+      "total_size_mb": 3.449338912963867
+    },
+    "evidence_issues": [
+      "validation_report.md:3: unsupported number 38"
+    ],
+    "figures": {
+      "files": 4,
+      "size_mb": 0.5612020492553711
+    },
+    "inventory_mode": "stable-local-output-v1",
+    "pdf": {
+      "files": 1,
+      "size_mb": 0.6410627365112305
+    },
+    "stable_inventory": {
+      "categories": {
+        "figures": {
+          "files": 4,
+          "size_bytes": 588463
+        },
+        "pdf": {
+          "files": 1,
+          "size_bytes": 672203
+        },
+        "reports": {
+          "files": 1,
+          "size_bytes": 2299
+        },
+        "web": {
+          "files": 13,
+          "size_bytes": 2353929
+        }
+      },
+      "mode": "stable-local-output-v1",
+      "total_files": 19,
+      "total_size_bytes": 3616894
+    }
+  },
+  "recommendations": [],
+  "summary": {
+    "all_passed": true,
+    "failed": 0,
+    "figure_issues_count": 0,
+    "passed": 9,
+    "total_checks": 9
+  },
+  "timestamp": "2026-12-09T18:38:27Z",
+  "validated_inputs": {
+    "artifact_manifest": {
+      "path": "output/reports/artifact_manifest.json",
+      "sha256": "b043a3855d90d059bf10bcc249e6d7f189eb257a0f9debc27de2b285ffb1e427",
+      "size_bytes": 5754
+    },
+    "combined_manuscript": {
+      "path": "output/web/_combined_manuscript.md",
+      "sha256": "7379ee5440fcfc76ad04445ce22ed778f7fea7d974f1b655ba4910c89dad0656",
+      "size_bytes": 41609
+    },
+    "composition_manifest": {
+      "path": "output/reports/manuscript_composition.json",
+      "sha256": "6c4b8b1002383dfbbb9fe336ec7d0b9e831b667707712fa9a71f19d654e91b5b",
+      "size_bytes": 2299
+    },
+    "consumed_manuscript": [
+      {
+        "rendered_path": "output/web/_combined_manuscript.md",
+        "rendered_sha256": "7379ee5440fcfc76ad04445ce22ed778f7fea7d974f1b655ba4910c89dad0656",
+        "source_path": "docs/manuscript/00_abstract.md",
+        "source_sha256": "d538b5018d0a58b3d20da7017cd1198e00fc548f7ccbb6c15000849a7b887ed7"
+      },
+      {
+        "rendered_path": "output/web/_combined_manuscript.md",
+        "rendered_sha256": "7379ee5440fcfc76ad04445ce22ed778f7fea7d974f1b655ba4910c89dad0656",
+        "source_path": "docs/manuscript/01_introduction.md",
+        "source_sha256": "2b41474d4d02dcb3ebd9e96a1e5ab16f2e522b93bd71ed5b7cf6431f654f1c6b"
+      },
+      {
+        "rendered_path": "output/web/_combined_manuscript.md",
+        "rendered_sha256": "7379ee5440fcfc76ad04445ce22ed778f7fea7d974f1b655ba4910c89dad0656",
+        "source_path": "docs/manuscript/02_data_and_archive.md",
+        "source_sha256": "f0a4c6d8af8af3946b32f05c0d816ff903a33c4849d08b6e3e9dddd1e0aa381e"
+      },
+      {
+        "rendered_path": "output/web/_combined_manuscript.md",
+        "rendered_sha256": "7379ee5440fcfc76ad04445ce22ed778f7fea7d974f1b655ba4910c89dad0656",
+        "source_path": "docs/manuscript/03_methods.md",
+        "source_sha256": "ff62c77958ad480053fe7b6435c5c948ee14ef16902c83eb14aa41bb837615e3"
+      },
+      {
+        "rendered_path": "output/web/_combined_manuscript.md",
+        "rendered_sha256": "7379ee5440fcfc76ad04445ce22ed778f7fea7d974f1b655ba4910c89dad0656",
+        "source_path": "docs/manuscript/04_results.md",
+        "source_sha256": "f9d9ffd562df889cf8361f7cce7b6762170d931967743a2dcbd7c9b255604202"
+      },
+      {
+        "rendered_path": "output/web/_combined_manuscript.md",
+        "rendered_sha256": "7379ee5440fcfc76ad04445ce22ed778f7fea7d974f1b655ba4910c89dad0656",
+        "source_path": "docs/manuscript/05_reproducibility.md",
+        "source_sha256": "30c2ac24d4b43469f1ce24ba6cd6ce80d04dfed1e22ce1386cfd86e83f68d975"
+      },
+      {
+        "rendered_path": "output/web/_combined_manuscript.md",
+        "rendered_sha256": "7379ee5440fcfc76ad04445ce22ed778f7fea7d974f1b655ba4910c89dad0656",
+        "source_path": "docs/manuscript/06_limitations.md",
+        "source_sha256": "6cae29e222b52e00cf21c2fec8b28b73cf5162e84e819ea4b9d2dce1b7bbdb99"
+      },
+      {
+        "rendered_path": "output/web/_combined_manuscript.md",
+        "rendered_sha256": "7379ee5440fcfc76ad04445ce22ed778f7fea7d974f1b655ba4910c89dad0656",
+        "source_path": "docs/manuscript/07_conclusion.md",
+        "source_sha256": "5103e961725fb39175349dfa94622ebb69fe08386ae912e4d2aabcdac310ca1a"
+      },
+      {
+        "rendered_path": "output/web/_combined_manuscript.md",
+        "rendered_sha256": "7379ee5440fcfc76ad04445ce22ed778f7fea7d974f1b655ba4910c89dad0656",
+        "source_path": "docs/manuscript/99_references.md",
+        "source_sha256": "5c8e0f140fbf0e8814ae57cec8581379cc69b9b36734f71afebdcbeaaa4ea089"
+      }
+    ],
+    "fingerprints": {
+      "config": {
+        "file_count": 6,
+        "sha256": "74094a17df6a12951b2e5a7bbffb720ec9f3c5635093dc710f18c14666060cff"
+      },
+      "output": {
+        "file_count": 19,
+        "sha256": "55e0808bdb5af8270a769340922e1d5245f877731bdefb6a10495d73c2dc52d5"
+      },
+      "source": {
+        "file_count": 1916,
+        "sha256": "3ee46556e3c2b534f228cc7841596b9a3c2c08633fcd46eb75d86d8ea614fb7d"
+      },
+      "stage": {
+        "file_count": 1789,
+        "sha256": "f4a985e8758a772f1d5242b45d486909b1da448a5edfc18546d47a5d7d978f18"
+      }
+    },
+    "project": "working/docxology-art",
+    "schema_version": "template-validated-rendered-inputs-v1"
+  }
+}

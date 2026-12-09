@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Local, dependency-free viewer and visual-analysis lab for the docxology art archive: pen-and-ink drawings, diagrams, and lettering works by Daniel Ari Friedman.">
-  <title>DOCXOLOGY ART — Local Archive</title>
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Public archive of 943 pen-and-ink works by Daniel Ari Friedman (2009–2026), with 768-dimensional Apple Vision embeddings, visual clusters, image metrics, and a citable DOI.">
+  <title>DOCXOLOGY ART — Pen-and-ink archive</title>
   <link rel="stylesheet" href="style.css">
   <script src="data/artworks.js" defer></script>
   <script src="data/analysis.js" defer></script>
@@ -23,15 +23,24 @@
   <header class="site-header">
     <div class="masthead">
       <div class="brand">
-        <p class="eyebrow">Local archive · visual analysis</p>
+        <p class="eyebrow">Public archive · visual analysis</p>
         <h1 class="site-title">DOCXOLOGY <span>ART</span></h1>
-        <p class="site-subtitle">Pen-and-ink drawings, diagrams, and lettering by Daniel Ari Friedman — indexed, embedded, and mapped on this machine.</p>
+        <p class="site-subtitle">Pen-and-ink drawings, diagrams, and lettering by Daniel Ari Friedman, 2009–2026. Indexed, embedded, and mapped into a citable public archive.</p>
       </div>
       <div class="masthead-meta">
         <p class="work-count"><strong id="header-count">0</strong><span>works</span></p>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme: light</button>
       </div>
     </div>
+
+    <nav class="pub-links" aria-label="Publication links">
+      <span class="pub-links-label">Publication</span>
+      <a href="https://doi.org/10.5281/zenodo.25024929" target="_blank" rel="noopener noreferrer">DOI 10.5281/zenodo.25024929</a>
+      <a href="https://github.com/docxology/docxology-art" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="docs/manuscript/output/pdf/docxology-art_combined.pdf">Manuscript PDF</a>
+      <a href="docs/README.md">Documentation</a>
+      <a href="https://docxology.github.io/docxology-art/" target="_blank" rel="noopener noreferrer">Public site</a>
+    </nav>
 
     <nav id="view-tabs" class="view-tabs" role="tablist" aria-label="Archive views">
       <button class="view-tab is-active" type="button" role="tab" aria-controls="gallery-view" data-view="gallery" aria-selected="true">
@@ -315,10 +324,22 @@
   <footer class="site-footer">
     <div class="footer-grid">
       <section>
+        <h2>Publication</h2>
+        <ul class="pub-list">
+          <li><a href="https://doi.org/10.5281/zenodo.25024929" target="_blank" rel="noopener noreferrer">Concept DOI — 10.5281/zenodo.25024929</a></li>
+          <li><a href="https://doi.org/10.5281/zenodo.25024930" target="_blank" rel="noopener noreferrer">Version DOI — 10.5281/zenodo.25024930</a></li>
+          <li><a href="docs/manuscript/output/pdf/docxology-art_combined.pdf">Manuscript PDF</a></li>
+          <li><a href="docs/README.md">Documentation index</a></li>
+          <li><a href="https://github.com/docxology/docxology-art" target="_blank" rel="noopener noreferrer">GitHub repository</a></li>
+          <li><a href="https://docxology.github.io/docxology-art/" target="_blank" rel="noopener noreferrer">Public site</a></li>
+        </ul>
+        <p class="pub-list-note">Cite the concept DOI for the archive as a whole; cite the version DOI for this deposit.</p>
+      </section>
+      <section>
         <h2>Provenance</h2>
         <p>Metadata and source images come from the public
           <a href="https://github.com/docxology/docxology" target="_blank" rel="noopener noreferrer">docxology/docxology</a>
-          repository. This viewer is generated from the private archive checkout and makes no network requests while you browse.</p>
+          repository. This viewer is generated from the archive checkout and makes no network requests while you browse.</p>
       </section>
       <section>
         <h2>License</h2>

@@ -1,0 +1,139 @@
+{
+  "schema_version": "docxology-art.manuscript-facts.v1",
+  "generated_at": "2026-12-09T21:55:59Z",
+  "source": "derived from data/analysis.js, data/stats.json, data/image-manifest.json, data/artworks.js",
+  "counts": {
+    "works": 943,
+    "highres_files": 943,
+    "thumbnail_files": 943,
+    "collections": 6,
+    "tags": 2090,
+    "clusters": 12,
+    "near_duplicate_groups": 1,
+    "sections": 9
+  },
+  "resolution": {
+    "tiers": {
+      "X-Large 4K": 867,
+      "Large 2048": 33,
+      "X-Large 3K": 20,
+      "Large": 11,
+      "Large 1600": 9,
+      "Medium 640": 3
+    },
+    "four_k": 867,
+    "three_k": 20,
+    "large_2048": 33,
+    "large_1600": 9,
+    "large": 11,
+    "medium_640": 3,
+    "at_least_2048": 920,
+    "at_least_1024": 940,
+    "four_k_percent": 91.9,
+    "at_least_2048_percent": 97.6,
+    "at_least_1024_percent": 99.7,
+    "local_thumbnails": 937,
+    "flickr_medium_thumbnails": 6,
+    "highres_gb": 3.04,
+    "thumbnails_mb": 103,
+    "highres_bytes": 3043445671,
+    "thumbnail_bytes": 102670149
+  },
+  "timeline": {
+    "first_year": 2009,
+    "last_year": 2026,
+    "year_counts": {
+      "2009": 26,
+      "2010": 3,
+      "2011": 0,
+      "2012": 25,
+      "2013": 4,
+      "2014": 50,
+      "2015": 75,
+      "2016": 103,
+      "2017": 186,
+      "2018": 145,
+      "2019": 158,
+      "2020": 121,
+      "2021": 24,
+      "2022": 19,
+      "2023": 3,
+      "2024": 0,
+      "2025": 0,
+      "2026": 1
+    },
+    "cumulative_2018": 617,
+    "cumulative_2019": 775,
+    "peak_year": 2017,
+    "peak_count": 186,
+    "count_2016": 103,
+    "count_2017": 186,
+    "count_2018": 145,
+    "last_upload_day": 21
+  },
+  "clusters": {
+    "count": 12,
+    "sizes": [
+      141,
+      110,
+      100,
+      85,
+      77,
+      68,
+      66,
+      65,
+      62,
+      59,
+      57,
+      53
+    ],
+    "largest": 141,
+    "second": 110,
+    "third": 100,
+    "smallest": 53,
+    "labels_with_collection": 9,
+    "labels_from_tags_only": 3,
+    "k": 12,
+    "pca_components": 128,
+    "tsne_input_components": 50,
+    "perplexity": 30,
+    "iterations": 1000,
+    "kmeans_components": 64,
+    "tag_lift_threshold": 1.4,
+    "ink_luma_threshold": 0.32,
+    "duplicate_similarity_floor": 0.93,
+    "duplicate_pair_limit": 60,
+    "duplicate_hash_pair_threshold": 5,
+    "duplicate_hash_group_threshold": 3
+  },
+  "embedding": {
+    "dimensions": 768,
+    "input_pixels": 1024,
+    "revision": 2
+  },
+  "coordinates": {
+    "lower_clip": -1.15,
+    "upper_clip": 1.15,
+    "percentile_low": 0.5,
+    "percentile_high": 99.5,
+    "dense_selection_threshold": 40
+  },
+  "duplicates": {
+    "hash_distance": 0,
+    "cosine_similarity": 0.9998,
+    "pairs": 60,
+    "groups": 1
+  },
+  "orientation": {
+    "landscape": 566,
+    "portrait": 329,
+    "square": 48
+  },
+  "publication": {
+    "version_major": 1,
+    "version_minor": 0,
+    "version_patch": 0,
+    "display_long_edge": 1440,
+    "display_quality": 82
+  }
+}

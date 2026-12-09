@@ -616,6 +616,37 @@
     }
   }
 
+  // Public payloads point highres.file at a web-sized preview. Keep a link to
+  // the untouched original and label the substitution in the existing dialog.
+  let publicPreviewWrap = null;
+  let publicPreviewLink = null;
+
+  function renderFullResolution(work) {
+    const url = text(work.fullres_url);
+    if (!url) {
+      if (publicPreviewWrap) publicPreviewWrap.hidden = true;
+      return;
+    }
+    if (!publicPreviewWrap) {
+      const wrap = dom.detailSource.parentElement;
+      if (!wrap) return;
+      publicPreviewWrap = document.createElement("span");
+      publicPreviewWrap.className = "detail-public-preview";
+      publicPreviewLink = document.createElement("a");
+      publicPreviewLink.className = "detail-source";
+      publicPreviewLink.target = "_blank";
+      publicPreviewLink.rel = "noopener noreferrer";
+      publicPreviewLink.textContent = "Full resolution on GitHub ↗";
+      const note = document.createElement("span");
+      note.className = "muted detail-preview-note";
+      note.textContent = "Public preview — resized for the web.";
+      publicPreviewWrap.append(publicPreviewLink, document.createTextNode(" · "), note);
+      wrap.append(document.createTextNode(" "), publicPreviewWrap);
+    }
+    publicPreviewLink.href = url;
+    publicPreviewWrap.hidden = false;
+  }
+
   function renderPalette(work) {
     if (!dom.detailPalette) return;
     dom.detailPalette.replaceChildren();
@@ -726,6 +757,8 @@
       dom.detailSource.removeAttribute("href");
       dom.detailSource.hidden = true;
     }
+
+    renderFullResolution(work);
 
     const imageFile = highres.file ? text(highres.file) : "";
     dom.detailImage.hidden = false;

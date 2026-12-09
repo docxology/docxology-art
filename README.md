@@ -1,195 +1,229 @@
 # docxology-art
 
-Private, local-first archive of Daniel Ari Friedman's Flickr artwork: enriched
-metadata, Flickr's high-resolution renditions, and a dependency-free viewer for
-browsing the whole collection offline.
+**A public, local-first archive of 943 pen-and-ink artworks by Daniel Ari
+Friedman (2009–2026), with enriched metadata, high-resolution renditions, and
+an on-device visual-analysis layer.**
 
-This repository is intentionally **only** the art archive:
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25024929.svg)](https://doi.org/10.5281/zenodo.25024929)
+[![Version DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25024930.svg)](https://doi.org/10.5281/zenodo.25024930)
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-docxology--art-2f6f4e)](https://docxology.github.io/docxology-art/)
+[![License: CC BY-NC 4.0](https://img.shields.io/badge/license-CC%20BY--NC%204.0-lightgrey)](LICENSE)
 
-- `data/` — indexed metadata (943 works), curated collection membership,
-  per-image dimensions/hashes, statistics, the viewer data bundle, and the
-  visual-analysis layer (embeddings, projections, clusters, neighbours).
-- `images/highres/` — one high-resolution JPEG per work (4K when Flickr
-  provides it, otherwise the best 3K/2K/1K rendition).
-- `images/thumbs/` — 640px grid previews so the viewer stays fast.
-- `index.html`, `style.css`, `app.js`, `map.js`, `dashboard.js` — the local
-  gallery, interactive embedding map, and analysis dashboard.
-- `scripts/` — reproducible sync, download, analysis, build, validation, and
-  serving.
+> **Release 1.0.0 (2026-12-09).** Version 1.0.0 is published on Zenodo as
+> record `25024930`. The concept DOI is `10.5281/zenodo.25024929`; the version
+> DOI is `10.5281/zenodo.25024930`. Both identifiers resolve to the public
+> record.
 
-The public source of truth remains
-[docxology/docxology](https://github.com/docxology/docxology); this private
-repository is the high-resolution working archive and offline browser.
+The archive is designed to work from a checkout, from `file://`, and from a
+static GitHub Pages site. It has no database, backend, API key, or runtime
+framework: metadata and the viewer are plain files, and the optional visual
+analysis runs entirely on the local machine.
+
+## Publication
+
+**A Local-First Visual Archive of Pen-and-Ink Science Art: Metadata,
+High-Resolution Renditions, and On-Device Embedding Analysis**
+
+Daniel Ari Friedman · Active Inference Institute · version 1.0.0 · 2026-12-09
+
+- [Manuscript PDF](docs/manuscript/output/pdf/docxology-art_combined.pdf)
+- [Manuscript HTML](docs/manuscript/output/web/index.html)
+- [Manuscript source and build notes](docs/manuscript/README.md)
+
+| Identifier | DOI | Status |
+| --- | --- | --- |
+| Concept DOI (cite the archive) | [`10.5281/zenodo.25024929`](https://doi.org/10.5281/zenodo.25024929) | Published; stable across versions |
+| Version DOI (v1.0.0) | [`10.5281/zenodo.25024930`](https://doi.org/10.5281/zenodo.25024930) | Published; [record 25024930](https://zenodo.org/records/25024930) |
+
+The data descriptor explains how the archive was assembled, how the visual
+analysis was produced, what the projections and clusters can and cannot show,
+and which claims the data do not support. See
+[`docs/PUBLISHING.md`](docs/PUBLISHING.md) for the release runbook and current
+deposit status.
+
+## What the archive contains
+
+| Path | Contents |
+| --- | --- |
+| `data/` | Enriched metadata for 943 works, six curated collections, 2,090 tags, per-image dimensions and hashes, statistics, the viewer payload, and the visual-analysis layer. |
+| `images/highres/` | One high-resolution JPEG per work: 867 at X-Large 4K, 20 at 3K, 33 at Large 2048, 9 at 1600, 11 at 1024, and 3 at Medium 640. About 3.04 GB. |
+| `images/thumbs/` | 943 local 640px previews used by the viewer. About 103 MB. |
+| `index.html`, `style.css`, `app.js`, `map.js`, `dashboard.js` | The dependency-free gallery, interactive embedding map, and analysis dashboard. |
+| `docs/` | Data contract, architecture, methods, operations, site, provenance, publishing, and manuscript sources. |
+| `scripts/` | Reproducible sync, fresh-link resolution, download, analysis, site build, validation, serving, and release scripts. |
+| `tests/` | Standard-library unit tests for the pipeline and viewer payload. |
+| `release/` | Generated release bundle and manifest; not tracked in the repository. |
+
+The works span 2009–2026: 26 from the 2000s, 749 from the 2010s, and 168 from
+the 2020s. Orientations are 566 landscape, 329 portrait, and 48 square. The six
+curated collections are Neuroscience & Molecular Biology (111), Collective
+Behavior & Ants (46), Sacred Geometry & Kabbalistic Triangles (63), Active
+Inference (8), Americana & Seals (139), and Lettering & Verse (31).
+
+A single near-duplicate pair is flagged for human review: `49465092626` and
+`55349041831`, with average-hash distance 0 and embedding cosine similarity
+0.9998. Duplicate candidates are suggestions, never automatic deletions.
+
+## Visual analysis
+
+`make analyze` uses Apple Vision's `VNGenerateImageFeaturePrintRequest`
+(revision 2) on a 1024px copy of each high-resolution image, producing a
+768-dimensional unit vector per work. No model download, API key, or network
+call is involved; images and embeddings stay on the machine. The analysis-only
+dependencies are `numpy`, `scikit-learn`, and `pillow`, run through `uv`.
+
+From those vectors the pipeline computes:
+
+- **t-SNE 2D** (perplexity 30, PCA initialization, seed 42) and **PCA 2D/3D**
+  projections.
+- **k-means clusters** (k=12) on 64 PCA components, labelled from the dominant
+  curated collection and distinctive Flickr tags.
+- **Cosine neighbours** (top 12 in the original 768-dimensional space) for
+  every work.
+- **Image metrics** from thumbnails: brightness, contrast, ink coverage, edge
+  density, a six-colour median-cut palette, and a 64-bit average hash.
+- **Duplicate review candidates** using average-hash distance plus an embedding
+  similarity floor.
+
+Projection coordinates are navigation aids, not metric distances. Clusters
+summarize visual similarity; they are not art-historical categories. See
+[`docs/ANALYSIS.md`](docs/ANALYSIS.md) for methods, parameters, limitations, and
+regeneration details. `scripts/validate.py` checks analysis coverage, finite
+coordinates, palette and hash shapes, and duplicate groups.
 
 ## Quick start
 
+Prerequisites: Python 3.11+ and `make`. The optional Apple Vision analysis
+requires macOS with Swift and `uv`; manuscript rendering uses the template's
+Pandoc/XeLaTeX toolchain.
+
 ```sh
-make sync     # refresh metadata from the public repository
-make resolve  # resolve current Flickr download links (stale size secrets)
-make fetch    # download missing high-res images + local thumbnails (resumable)
-make analyze  # local Apple Vision embeddings, map, clusters, and metrics
-make site     # rebuild data/artworks.js and data/stats.json
-make check    # validate metadata, files, hashes, analysis, stats, and site
-make serve    # http://127.0.0.1:8000
+git clone https://github.com/docxology/docxology-art.git
+cd docxology-art
+make serve          # http://127.0.0.1:8000
+```
+
+The viewer also opens directly from disk (`index.html`); serving is recommended
+for correct MIME types and caching. Validation and tests are standard-library
+only:
+
+```sh
+make check          # metadata, files, hashes, analysis, stats, and site
+make test           # unit tests
+```
+
+Rebuild the derived layers when the source metadata or images change:
+
+```sh
+make sync           # refresh metadata from the public docxology export
+make resolve        # resolve current Flickr download links
+make fetch          # download missing images and thumbnails (resumable)
+make site           # rebuild data/artworks.js and data/stats.json
+make analyze        # rebuild embeddings, projections, clusters, and metrics
 ```
 
 `make fetch WORKERS=8` controls download concurrency; the default one-request-
 per-second spacing is deliberate because Flickr throttles generated renditions.
-The fetch stage is resumable: rerunning it skips verified files and retries only
-missing or failed ones. `make test` runs the standard-library unit tests.
+The fetch stage is resumable and retries only missing or failed files.
+`make analyze` is macOS-only. The gallery, search, metadata, and descriptive
+statistics work without the analysis layer; the map and dashboard show a
+"run `make analyze`" notice until it exists.
 
-The viewer also works when `index.html` is opened directly from disk, because
-the data is loaded as a script global rather than fetched over HTTP. Serving it
-is still recommended for correct MIME types and browser caching behavior.
+Cloning the full repository transfers roughly 3 GB of high-resolution images.
+For lightweight browsing, use the public Pages site or a sparse checkout that
+omits `images/highres/`.
 
-## Viewer
+## Public site
 
-- Responsive thumbnail grid with lazy-loaded local previews.
-- Full-text search across titles, descriptions, tags, collections, and visual
-  cluster labels.
-- Filters for curated collection, decade, tag, and orientation; sorting by
-  newest, oldest, title, views, or a fresh random order. Filters also light up
-  the embedding map.
-- Click any work for the local high-resolution image, full metadata, license,
-  tags, collection links, dominant palette, ink coverage, visual cluster, and
-  eight nearest neighbours in embedding space.
-- **Visual map** (`#/map`): t-SNE 2D, PCA 2D, and rotating PCA 3D projections;
-  colour by cluster, collection, decade, resolution, or dominant palette; point
-  size by views or file size; pan/zoom, shift-drag selection, cluster hulls,
-  nearest-neighbour constellation, and cluster labels.
-- **Dashboard** (`#/dashboard`): KPI cards, works-per-year timeline, top tags,
-  collection/resolution/orientation distributions, visual-cluster cards,
-  closest pairs, outliers, near-duplicate review candidates, and image-metric
-  histograms with a methods/provenance panel.
-- Deep links for works, map focus (`#/map/<id>`), and dashboard
-  (`#/dashboard`); browser back/forward, `Esc` to close, `←`/`→` for details,
-  `/` for search, and `g`/`m`/`d` for views.
-- Light/dark theme persisted locally, with `prefers-color-scheme` as the
-  default. Charts and the map redraw on theme changes.
+Public address: <https://docxology.github.io/docxology-art/>. Deployment is
+tracked in [`docs/PUBLISHING.md`](docs/PUBLISHING.md).
 
-## Visual analysis
+The Pages build deploys the viewer, the 640px thumbnails, a 1440px display
+rendition, and the data payload. It does not copy the 3 GB `images/highres/`
+tree. Each work links to its full-resolution JPEG on GitHub, alongside the
+original Flickr record, license, tags, palette, ink coverage, visual cluster,
+and nearest neighbours. The same gallery, map, and dashboard are available
+locally.
 
-The analysis is local and optional. `make analyze` uses Apple Vision's
-`VNGenerateImageFeaturePrintRequest` (revision 2) on a 1024px copy of each
-high-resolution image, producing a 768-dimensional unit vector per work. No
-model download, API key, or network call is involved; images never leave the
-machine. The analysis-only Python dependencies are `numpy`, `scikit-learn`, and
-`pillow`, run through `uv` by the Makefile. The viewer itself remains plain
-HTML/CSS/JavaScript with no runtime dependencies.
+The viewer is static HTML/CSS/JavaScript. It uses no external fonts, scripts,
+images, analytics, cookies, or trackers; theme preference is stored only in the
+browser's local storage. See [`docs/SITE.md`](docs/SITE.md) for public versus
+local behavior, accessibility, deep links, and `file://` mode.
 
-From those vectors the pipeline computes:
+## Documentation
 
-- **t-SNE 2D** (perplexity 30, PCA init, seed 42) and **PCA 2D/3D** projections.
-- **k-means clusters** (k=12) on 64 PCA components, labelled by the dominant
-  curated collection plus distinctive Flickr tags.
-- **Cosine neighbours** (top 12 in the original 768-d space) for every work.
-- **Image metrics** from thumbnails: brightness, contrast, ink coverage, edge
-  density, a six-colour median-cut palette, and a 64-bit average hash.
-- **Duplicate review candidates** using average-hash distance plus an embedding
-  similarity floor; these are suggestions for human review, not deletions.
+| Document | What it covers |
+| --- | --- |
+| [`docs/README.md`](docs/README.md) | Documentation map and reading order |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Pipeline, data flow, viewer modules, and publication path |
+| [`docs/ANALYSIS.md`](docs/ANALYSIS.md) | Embeddings, projections, clustering, metrics, duplicates, limitations |
+| [`docs/SCHEMA.md`](docs/SCHEMA.md) | Exact JSON and JavaScript data contracts |
+| [`docs/OPERATIONS.md`](docs/OPERATIONS.md) | Setup, make targets, refresh, throttling, failure modes, validation |
+| [`docs/SITE.md`](docs/SITE.md) | Local and public viewer behavior, accessibility, privacy |
+| [`docs/PROVENANCE.md`](docs/PROVENANCE.md) | Flickr source, transformations, resolution policy, licensing, DOI roles |
+| [`docs/PUBLISHING.md`](docs/PUBLISHING.md) | Release runbook, Zenodo deposit, Pages deployment, verification |
+| [`docs/AGENTS.md`](docs/AGENTS.md) | Editing and release rules for future contributors and agents |
+| [`docs/manuscript/README.md`](docs/manuscript/README.md) | Manuscript source order and render instructions |
+| [`LICENSE-IMAGES.md`](LICENSE-IMAGES.md) | Per-work image licenses and attribution |
 
-`scripts/validate.py` checks the analysis count, point/cluster/neighbour/
-metric coverage, finite coordinates, palette/hash shapes, and duplicate groups.
-Run the analysis unit tests separately because they need the optional
-dependencies:
+The pipeline is `sync_artworks.py` → `resolve_flickr_downloads.py` →
+`fetch_images.py` → `analyze_images.py` → `build_site.py` → `validate.py`, with
+the manuscript renderer and release scripts downstream. Network fetches are
+explicit steps; the viewer and site build require no Flickr API key.
 
-```sh
-uv run --with numpy --with scikit-learn --with pillow \
-  python3 -m unittest tests.test_analysis -v
+## Citation
+
+The archive's citation identifier is the concept DOI; the version DOI
+identifies the immutable v1.0.0 record. Cite the concept DOI for the archive as
+a whole, or the version DOI for this exact release. Machine-readable metadata
+is in [`CITATION.cff`](CITATION.cff).
+
+```bibtex
+@dataset{friedman_docxology_art_2026,
+  author    = {Friedman, Daniel Ari},
+  title     = {A Local-First Visual Archive of Pen-and-Ink Science Art:
+               Metadata, High-Resolution Renditions, and On-Device
+               Embedding Analysis},
+  year      = {2026},
+  version   = {1.0.0},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25024929},
+  url       = {https://doi.org/10.5281/zenodo.25024929},
+  note      = {Version DOI: 10.5281/zenodo.25024930}
+}
 ```
 
-Apple Vision is a macOS framework. On other systems the gallery and
-descriptive statistics still work; the map and dashboard display a "run
-`make analyze`" notice until an analysis layer exists.
+The accompanying data descriptor can be cited with the same concept DOI. If
+your citation style requires an immutable record, use the version DOI.
 
-## Archive policy
+## Licensing
 
-Flickr publishes several renditions. The default `4k` tier selects the largest
-available size up to 4096px:
+- **Repository code, metadata, documentation, and site:** CC BY-NC 4.0. See
+  [`LICENSE`](LICENSE).
+- **Artwork images:** Creative Commons Attribution-NonCommercial, with the
+  exact license stored per record in `data/artworks.json`. Of the 943 works,
+  942 are CC BY-NC 2.0 and one is CC BY-NC 4.0. See
+  [`LICENSE-IMAGES.md`](LICENSE-IMAGES.md).
+- **Attribution:** Daniel Ari Friedman, with a link to the original Flickr
+  source recorded per work.
+- **Commercial reuse:** not granted by either license. Contact the artist for
+  permission.
 
-```
-X-Large 4K → X-Large 3K → Large 2048 → Large 1600 → Large → Original
-```
+The image licenses are not interchangeable with the repository license. When
+reusing an image, follow the per-work license rather than the repository
+license. No image is relicensed by inclusion in this archive.
 
-That keeps the archive around a few gigabytes while preserving materially more
-detail than the 640px public gallery. Every record in `data/artworks.json` still
-carries Flickr's complete `sizes` map, including 5K/6K and Original URLs. To
-build a larger local tier:
+## Privacy
 
-```sh
-python3 scripts/fetch_images.py --tier 6k --workers 6
-```
+The archive is local-first. The viewer is a static site with no application-
+level analytics, cookies, tracking pixels, third-party fonts, or third-party
+scripts. It sends no data to an application server; opening a full-resolution
+link is the reader's explicit choice. Visual analysis runs on-device, and its
+embedding cache lives in `.cache/`, which is not committed. GitHub Pages and
+GitHub itself may log standard HTTP requests under their own policies.
 
-The manifest records the tier actually used per work, so fallbacks are visible
-rather than silent. The downloader also falls back to the next candidate when
-Flickr returns 404/403/410 for a generated size.
+## Contact
 
-Current archive (2026-12-09): **867 works at 4K**, 20 at 3K, 33 at 2048, 9 at
-1600, 11 at 1024, and 3 old uploads that only expose 640px. The image payload is
-about **3.04 GB** of high-resolution files plus **103 MB** of local thumbnails;
-the viewer reports 2.9 GiB using binary units.
-
-Flickr's per-size secrets in an old export eventually go stale, so the static
-CDN answers `410 Gone` or `429` for generated sizes. `make resolve` reads each
-public photo's `/sizes/<size>/` page, extracts the current
-`photo_download.gne` link, and writes `data/flickr-downloads.json`; the fetcher
-prefers those fresh download URLs. The resolver is resumable and throttled
-(one HTML request per second by default). The download endpoint is also
-throttled, honors `Retry-After`, and pauses all workers on a 429 rather than
-silently downgrading to a smaller tier. `--upgrade` re-downloads entries whose
-recorded tier is below the best candidate currently available, replacing the
-file only after the better download succeeds. A complete lower-tier archive can
-therefore be built first and upgraded later if a limit clears.
-
-## Data contract
-
-See [docs/SCHEMA.md](docs/SCHEMA.md) for exact JSON shapes and ownership:
-
-| Stage | Script | Outputs |
-| --- | --- | --- |
-| Metadata | `scripts/sync_artworks.py` | `data/artworks.json`, `data/artworks-index.json`, `data/collections.json` |
-| Fresh links | `scripts/resolve_flickr_downloads.py` | `data/flickr-downloads.json` |
-| Images | `scripts/fetch_images.py` | `data/image-manifest.json`, `images/highres/*.jpg`, `images/thumbs/*.jpg` |
-| Visual analysis | `scripts/analyze_images.py` (`vision_embed.swift`) | `data/analysis.js` |
-| Site | `scripts/build_site.py` | `data/artworks.js`, `data/stats.json` |
-| Validation | `scripts/validate.py` | nonzero exit on any stale or missing artifact |
-
-Metadata enrichment adds stable `slug`, `year`, `decade`, `month`, `tag_count`,
-local `highres` and `thumb` objects, and curated `collections` to every source
-record while preserving Flickr's original fields. Collection matching follows
-the public repository's `pages/ART_COLLECTIONS.md` table: normalized tag
-intersection or a case-insensitive title-keyword match.
-
-## Refresh workflow
-
-```sh
-# 1. Pull the latest public export (local sibling checkout by default).
-python3 scripts/sync_artworks.py
-
-# 2. Download only new or missing images; failures are recorded, not hidden.
-python3 scripts/fetch_images.py --workers 8
-
-# 3. Rebuild the visual analysis, viewer, and validate everything.
-make analyze
-python3 scripts/build_site.py
-python3 scripts/validate.py --hash
-```
-
-`scripts/sync_artworks.py --check` and `scripts/build_site.py --check` are
-byte-stable freshness gates suitable for CI. Network fetches are explicit
-steps; nothing in the viewer or build requires a Flickr API key. `make all`
-runs sync, fresh-link resolution, image fetch/upgrade, site build, analysis,
-and validation in that order.
-
-## Provenance and licenses
-
-Artwork metadata and high-resolution images are sourced from Daniel Ari
-Friedman's public Flickr photostream (`43693624@N07`), mirrored through the
-public docxology export. Images are Creative Commons
-Attribution-NonCommercial: 942 works under CC BY-NC 2.0 and 1 under CC BY-NC
-4.0, with the exact license stored per record. See
-[LICENSE-IMAGES.md](LICENSE-IMAGES.md). Repository code and metadata are under
-[LICENSE](LICENSE).
-
-This is a private repository; do not publish the image archive without checking
-the per-work license and the owner's intent.
+- Artist and archive: <https://danielarifriedman.com/art.html>
+- Issues and corrections: <https://github.com/docxology/docxology-art/issues>
+- Source metadata: <https://github.com/docxology/docxology>

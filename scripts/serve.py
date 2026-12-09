@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Serve the private art archive over local HTTP.
+"""Serve the public art archive over local HTTP.
 
 The viewer also works from ``file://``; this server exists for browsers that
 restrict local files and for anyone who prefers a normal origin.  It is a
