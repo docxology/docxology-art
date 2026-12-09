@@ -813,21 +813,22 @@
         });
       });
     } else if (state.color === "collection") {
-      let covered = 0;
       (config.collections || []).forEach(function (collection) {
         const slug = collection.slug;
-        covered += Number(collection.count) || 0;
         rows.push({
           color: COLORS[hashIndex(slug, COLORS.length)],
           label: collection.title || slug,
           count: collection.count,
         });
       });
-      if (covered < config.works.length) {
+      const uncollected = config.works.filter(function (work) {
+        return !work.collections || work.collections.length === 0;
+      }).length;
+      if (uncollected) {
         rows.push({
           color: theme().muted,
-          label: "Uncollected / multiple",
-          count: config.works.length - covered,
+          label: "Uncollected",
+          count: uncollected,
         });
       }
     } else if (state.color === "decade") {
