@@ -2,7 +2,7 @@
 
 All generated files are UTF-8 JSON (or JavaScript assigning a global) with
 repository-relative image paths.  Writers use temp-file + `os.replace`, so a
-reader never sees a partial file.  The pipeline is split into three independent
+reader never sees a partial file.  The pipeline is split into independent
 stages, each owning one file set:
 
 | Stage | Script | Owned outputs |
@@ -10,6 +10,7 @@ stages, each owning one file set:
 | Metadata | `scripts/sync_artworks.py` | `data/artworks.json`, `data/artworks-index.json`, `data/collections.json` |
 | Fresh links | `scripts/resolve_flickr_downloads.py` | `data/flickr-downloads.json` |
 | Images | `scripts/fetch_images.py` | `data/image-manifest.json`, `images/highres/*.jpg`, `images/thumbs/*.jpg` |
+| Visual analysis | `scripts/analyze_images.py` | `data/analysis.js` |
 | Site | `scripts/build_site.py` | `data/artworks.js`, `data/stats.json` |
 
 `scripts/validate.py` reads every output and fails on any missing, duplicate,
@@ -198,6 +199,60 @@ entry and `failures` is empty.  `totals` sums the recorded byte counts.  The
 nested `thumb.tier` is `Medium 640` when the preview came from Flickr and
 `Local 640` when `fetch_images.py --thumb-mode local` generated it from the
 high-resolution file with `sips`.
+
+## `data/analysis.js`
+
+A JavaScript assignment containing the local visual-analysis layer:
+
+```js
+window.DOCXOLOGY_ART_ANALYSIS = {
+  "schema_version": "docxology-art.analysis.v1",
+  "generated_at": "2026-12-09T00:00:00Z",
+  "count": 943,
+  "model": {
+    "name": "Apple Vision FeaturePrint",
+    "revision": 2,
+    "dimensions": 768,
+    "normalized": true,
+    "metric": "cosine"
+  },
+  "points": {
+    "55349041831": {"x": -0.11, "y": 0.28, "z": 0.02, "px": 0.51, "py": 0.14, "cluster": 2}
+  },
+  "clusters": [
+    {"id": 2, "label": "Americana & Seals · lettering · letters", "tags": ["lettering"], "size": 110, "representative": "55349041831", "center": [0.1, -0.2, 0.3], "pca_center": [0.4, 0.1], "collections": [{"slug": "americana-seals", "count": 15}], "color": "#c65f3a"}
+  ],
+  "neighbors": {
+    "55349041831": [{"id": "49465092626", "score": 0.9998}]
+  },
+  "closest_pairs": [{"a": "55349041831", "b": "49465092626", "score": 0.9998}],
+  "outliers": ["37806025322"],
+  "duplicates": {
+    "threshold": 5,
+    "pairs": [{"a": "55349041831", "b": "49465092626", "distance": 0, "score": 0.9998}],
+    "groups": [{"ids": ["49465092626", "55349041831"], "distance": 0, "size": 2, "score": 0.9998}]
+  },
+  "metrics": {
+    "55349041831": {"brightness": 0.86, "contrast": 0.11, "saturation": 0.04, "ink": 0.004, "edge": 0.04, "palette": ["#cbcecc"], "hash": "f7a7c193af0f0103"}
+  },
+  "aggregates": {
+    "timeline": [{"year": 2009, "count": 26, "views": 45806, "cumulative": 26}],
+    "tiers": {"X-Large 4K": 867}
+  }
+};
+```
+
+`points` is keyed by artwork id and contains the t-SNE coordinates (`x`, `y`),
+the first three PCA components (`z` is the third; `px`/`py` are the 2D PCA
+projection), and the k-means cluster id. `neighbors` is the exact top-12 cosine
+list in the original 768-d FeaturePrint space. `metrics` is keyed by artwork id;
+`palette` has up to six CSS hex colours and `hash` is a 16-character average
+hash. `duplicates` is review evidence only. `aggregates` feeds the dashboard
+and is recomputed from the same inputs.
+
+The analysis is optional at runtime: if `data/analysis.js` is absent, the map
+and dashboard show a build notice while the gallery and descriptive statistics
+continue to work. `scripts/validate.py` requires the file in a complete archive.
 
 ## `data/stats.json`
 

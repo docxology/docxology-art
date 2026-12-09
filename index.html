@@ -4,14 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Local, dependency-free viewer for the docxology art archive: pen-and-ink drawings, diagrams, and lettering works by Daniel Ari Friedman.">
+  <meta name="description" content="Local, dependency-free viewer and visual-analysis lab for the docxology art archive: pen-and-ink drawings, diagrams, and lettering works by Daniel Ari Friedman.">
   <title>DOCXOLOGY ART — Local Archive</title>
   <link rel="stylesheet" href="style.css">
   <script src="data/artworks.js" defer></script>
+  <script src="data/analysis.js" defer></script>
+  <script src="map.js" defer></script>
+  <script src="dashboard.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#gallery-section">Skip to the gallery</a>
+  <a class="skip-link" href="#main">Skip to the archive</a>
 
   <noscript>
     <p class="notice">This viewer needs JavaScript to render the archive. The metadata remains available in <code>data/artworks.js</code>.</p>
@@ -20,15 +23,27 @@
   <header class="site-header">
     <div class="masthead">
       <div class="brand">
-        <p class="eyebrow">Local archive</p>
+        <p class="eyebrow">Local archive · visual analysis</p>
         <h1 class="site-title">DOCXOLOGY <span>ART</span></h1>
-        <p class="site-subtitle">Pen-and-ink drawings, diagrams, and lettering by Daniel Ari Friedman.</p>
+        <p class="site-subtitle">Pen-and-ink drawings, diagrams, and lettering by Daniel Ari Friedman — indexed, embedded, and mapped on this machine.</p>
       </div>
       <div class="masthead-meta">
         <p class="work-count"><strong id="header-count">0</strong><span>works</span></p>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme: light</button>
       </div>
     </div>
+
+    <nav id="view-tabs" class="view-tabs" role="tablist" aria-label="Archive views">
+      <button class="view-tab is-active" type="button" role="tab" aria-controls="gallery-view" data-view="gallery" aria-selected="true">
+        <span class="view-tab-index">01</span> Gallery
+      </button>
+      <button class="view-tab" type="button" role="tab" aria-controls="map-view" data-view="map" aria-selected="false">
+        <span class="view-tab-index">02</span> Visual map
+      </button>
+      <button class="view-tab" type="button" role="tab" aria-controls="dashboard-view" data-view="dashboard" aria-selected="false">
+        <span class="view-tab-index">03</span> Dashboard
+      </button>
+    </nav>
 
     <form id="filters" class="filters" role="search" autocomplete="off">
       <div class="field field-search">
@@ -85,21 +100,214 @@
       Run <code>python3 scripts/build_site.py</code> and reload this page.
     </div>
 
-    <section id="collections" class="collections" aria-labelledby="collections-heading">
-      <div class="section-heading">
-        <h2 id="collections-heading">Collections</h2>
-        <p>Curated themes. Choose one to filter the archive.</p>
-      </div>
-      <div id="collection-list" class="collection-grid"></div>
+    <section id="gallery-view" class="view" role="tabpanel" aria-label="Artwork gallery">
+      <section id="collections" class="collections" aria-labelledby="collections-heading">
+        <div class="section-heading">
+          <h2 id="collections-heading">Collections</h2>
+          <p>Curated themes. Choose one to filter the archive.</p>
+        </div>
+        <div id="collection-list" class="collection-grid"></div>
+      </section>
+
+      <section id="gallery-section" class="gallery-section" aria-labelledby="gallery-heading">
+        <h2 id="gallery-heading" class="visually-hidden">Artwork gallery</h2>
+        <div id="gallery" class="gallery"></div>
+        <div id="empty-state" class="empty-state" hidden>
+          <h3>No works match these filters.</h3>
+          <p>Try a broader search, or clear the filters to see the whole archive.</p>
+          <button id="empty-reset" class="button" type="button">Clear filters</button>
+        </div>
+      </section>
     </section>
 
-    <section id="gallery-section" class="gallery-section" aria-labelledby="gallery-heading">
-      <h2 id="gallery-heading" class="visually-hidden">Artwork gallery</h2>
-      <div id="gallery" class="gallery"></div>
-      <div id="empty-state" class="empty-state" hidden>
-        <h3>No works match these filters.</h3>
-        <p>Try a broader search, or clear the filters to see the whole archive.</p>
-        <button id="empty-reset" class="button" type="button">Clear filters</button>
+    <section id="map-view" class="view" role="tabpanel" aria-labelledby="map-heading" hidden>
+      <div class="view-heading">
+        <div>
+          <p class="eyebrow">Apple Vision FeaturePrint · 768 dimensions · t-SNE / PCA</p>
+          <h2 id="map-heading">Visual embedding space</h2>
+          <p class="view-deck">Every work placed by a local vision model. Similar drawings sit together; selection, clusters, and nearest neighbours are computed from the same embedding.</p>
+        </div>
+        <div class="view-heading-meta">
+          <span id="map-model-badge" class="badge">On-device</span>
+          <span id="map-status" class="muted" role="status" aria-live="polite">Loading map…</span>
+        </div>
+      </div>
+
+      <div id="map-unavailable" class="notice" hidden>
+        <strong>Visual analysis is not built.</strong>
+        Run <code>make analyze</code>, then reload this page. The gallery still works.
+      </div>
+
+      <div id="map-shell" class="map-shell">
+        <div class="map-toolbar">
+          <label class="field field-inline">Layout
+            <select id="map-layout">
+              <option value="tsne">t-SNE 2D</option>
+              <option value="pca">PCA 2D</option>
+              <option value="3d">PCA 3D</option>
+            </select>
+          </label>
+          <label class="field field-inline">Color
+            <select id="map-color">
+              <option value="cluster">Visual cluster</option>
+              <option value="collection">Collection</option>
+              <option value="decade">Decade</option>
+              <option value="tier">Resolution</option>
+              <option value="palette">Dominant palette</option>
+            </select>
+          </label>
+          <label class="field field-inline">Size
+            <select id="map-size">
+              <option value="uniform">Uniform</option>
+              <option value="views">Views</option>
+              <option value="bytes">File size</option>
+            </select>
+          </label>
+          <label class="check"><input id="map-labels" type="checkbox" checked> Cluster labels</label>
+          <div class="map-actions">
+            <button id="map-reset" class="button button-ghost" type="button">Reset view</button>
+            <button id="map-fit" class="button button-ghost" type="button">Fit</button>
+            <button id="map-clear" class="button button-ghost" type="button">Clear</button>
+            <button id="map-select-visible" class="button button-ghost" type="button">Select visible</button>
+            <button id="map-auto" class="button button-ghost" type="button" aria-pressed="false" hidden>Auto-rotate</button>
+          </div>
+        </div>
+
+        <div class="map-stage">
+          <canvas id="embedding-map" tabindex="0" role="application" aria-label="Interactive visual embedding map of 943 artworks. Use arrow keys to pan, plus and minus to zoom, zero to reset, Escape to clear the selection."></canvas>
+          <div id="map-tooltip" class="map-tooltip" hidden></div>
+          <div id="map-legend" class="map-legend" aria-label="Map legend"></div>
+          <div id="map-brush-hint" class="map-brush-hint">Shift-drag to select · click to inspect</div>
+        </div>
+
+        <aside class="map-side" aria-label="Embedding selection">
+          <div class="map-side-head">
+            <h2>Selection</h2>
+            <span id="map-selection-count" class="badge">0</span>
+          </div>
+          <p id="map-selection-hint" class="muted">Click a point to see the work and its nearest neighbours. Shift-drag to select a region.</p>
+          <div id="map-selection-list" class="map-selection-list"></div>
+          <section id="map-neighbors" class="map-neighbors" aria-labelledby="map-neighbors-heading" hidden>
+            <h3 id="map-neighbors-heading">Nearest in embedding space</h3>
+            <div id="map-neighbor-list" class="map-neighbor-list"></div>
+          </section>
+        </aside>
+      </div>
+
+      <p class="map-hint">Drag to pan · wheel to zoom · shift-drag to select · click a point to open its reading card · <kbd>0</kbd> resets · <kbd>Esc</kbd> clears.</p>
+    </section>
+
+    <section id="dashboard-view" class="view" role="tabpanel" aria-labelledby="dashboard-heading" hidden>
+      <div class="view-heading">
+        <div>
+          <p class="eyebrow">Collection diagnostics · local vision · image statistics</p>
+          <h2 id="dashboard-heading">Archive dashboard</h2>
+          <p class="view-deck">What changed over time, how the archive is distributed, which visual clusters emerged, and where the unusual or near-duplicate works live.</p>
+        </div>
+        <div class="view-heading-meta">
+          <span id="dashboard-generated" class="muted"></span>
+        </div>
+      </div>
+
+      <div id="dashboard-unavailable" class="notice" hidden>
+        <strong>Visual analysis is not built.</strong>
+        Run <code>make analyze</code>, then reload this page. The gallery and descriptive statistics still work.
+      </div>
+
+      <div id="dashboard-kpis" class="kpi-grid" aria-label="Archive summary"></div>
+
+      <div class="dashboard-grid">
+        <section class="panel panel-wide" aria-labelledby="timeline-heading">
+          <div class="panel-heading">
+            <h3 id="timeline-heading">Works over time</h3>
+            <p id="timeline-summary" class="muted"></p>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-timeline" aria-label="Bar chart of works per year with a cumulative line"></canvas>
+          </div>
+          <div id="timeline-legend" class="chart-legend"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="tags-heading">
+          <div class="panel-heading"><h3 id="tags-heading">Top tags</h3><p class="muted">Click a tag to filter the archive.</p></div>
+          <div id="chart-tags" class="bar-list"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="collections-chart-heading">
+          <div class="panel-heading"><h3 id="collections-chart-heading">Collections</h3><p class="muted">Curated theme coverage.</p></div>
+          <div id="chart-collections" class="bar-list"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="tiers-heading">
+          <div class="panel-heading"><h3 id="tiers-heading">Resolution</h3><p class="muted">Files actually archived per work.</p></div>
+          <div id="chart-tiers" class="bar-list"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="orientation-heading">
+          <div class="panel-heading"><h3 id="orientation-heading">Orientation</h3><p class="muted">Composition shape.</p></div>
+          <div id="chart-orientation" class="donut-wrap"></div>
+        </section>
+
+        <section class="panel panel-wide" aria-labelledby="clusters-heading">
+          <div class="panel-heading">
+            <h3 id="clusters-heading">Visual clusters</h3>
+            <p class="muted">k-means on vision embeddings, labelled by the collection and tags that distinguish each cluster.</p>
+          </div>
+          <div id="cluster-grid" class="cluster-grid"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="pairs-heading">
+          <div class="panel-heading"><h3 id="pairs-heading">Closest visual pairs</h3><p class="muted">Cosine similarity in the 768-d embedding.</p></div>
+          <div id="pair-list" class="rank-list"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="outliers-heading">
+          <div class="panel-heading"><h3 id="outliers-heading">Visual outliers</h3><p class="muted">Works farthest from all others in embedding space.</p></div>
+          <div id="outlier-list" class="rank-list"></div>
+        </section>
+
+        <section class="panel panel-wide" aria-labelledby="duplicates-heading">
+          <div class="panel-heading">
+            <h3 id="duplicates-heading">Near-duplicate candidates</h3>
+            <p class="muted">Average-hash agreement, confirmed by high embedding similarity. These are review candidates, not automatic deletions.</p>
+          </div>
+          <div id="duplicate-list" class="duplicate-list"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="metrics-heading">
+          <div class="panel-heading"><h3 id="metrics-heading">Image metrics</h3><p class="muted">Computed from local thumbnails.</p></div>
+          <div id="chart-metrics" class="metric-list"></div>
+        </section>
+
+        <section class="panel panel-wide methods" aria-labelledby="methods-heading">
+          <div class="panel-heading"><h3 id="methods-heading">Methods &amp; provenance</h3><p class="muted">Everything runs locally; no cloud inference.</p></div>
+          <div class="methods-grid">
+            <div>
+              <h4>Embedding</h4>
+              <p>Apple Vision <code>VNGenerateImageFeaturePrintRequest</code>, revision 2, on a 1024 px thumbnail. Each work is a 768-d unit vector; similarity is cosine.</p>
+            </div>
+            <div>
+              <h4>Projection</h4>
+              <p>PCA scores feed a t-SNE map (perplexity 30, PCA init, seed 42). The 3D view uses the first three PCA components. Coordinates are robust-scaled, not distances.</p>
+            </div>
+            <div>
+              <h4>Clusters &amp; neighbours</h4>
+              <p>k-means (k=12) on 64 PCA components; labels combine the dominant curated collection with distinctive Flickr tags. Neighbours are exact cosine top-12 in 768-d space.</p>
+            </div>
+            <div>
+              <h4>Image metrics</h4>
+              <p>Brightness and contrast from luminance, ink coverage below 0.32 luminance, edge density from horizontal/vertical gradients, six-colour median-cut palette, 64-bit average hash.</p>
+            </div>
+            <div>
+              <h4>Duplicate review</h4>
+              <p>Average-hash distance plus an embedding-similarity floor. Near-duplicates are presented for human review; nothing is removed automatically.</p>
+            </div>
+            <div>
+              <h4>Privacy</h4>
+              <p>Images, embeddings, projections, and metrics stay in this checkout. The viewer makes no network requests; the analysis pipeline calls only local macOS frameworks and Python libraries.</p>
+            </div>
+          </div>
+        </section>
       </div>
     </section>
   </main>
@@ -124,9 +332,10 @@
         <h2>Archive</h2>
         <p><strong id="archive-size">—</strong> of local high-resolution images and thumbnails.</p>
         <p>Generated <time id="generated-at">unknown</time>.</p>
+        <p id="analysis-generated" class="muted"></p>
       </section>
     </div>
-    <p class="footer-fineprint">Built with the Python standard library and plain HTML, CSS, and JavaScript. No external fonts, scripts, images, or trackers.</p>
+    <p class="footer-fineprint">Built with plain HTML, CSS, and JavaScript, plus a local Python/macOS Vision analysis pass. No external fonts, scripts, images, trackers, or cloud inference.</p>
   </footer>
 
   <dialog id="detail" class="detail" aria-labelledby="detail-title">
@@ -136,6 +345,7 @@
         <div class="detail-nav">
           <button id="detail-prev" class="button button-ghost" type="button">← Previous</button>
           <button id="detail-next" class="button button-ghost" type="button">Next →</button>
+          <button id="detail-map" class="button button-ghost" type="button">Open in map</button>
           <button id="detail-close" class="button" type="button">Close</button>
         </div>
       </header>
@@ -152,7 +362,10 @@
             <div class="fact"><dt>File size</dt><dd id="detail-size">—</dd></div>
             <div class="fact"><dt>Views</dt><dd id="detail-views">—</dd></div>
             <div class="fact"><dt>License</dt><dd id="detail-license">—</dd></div>
+            <div class="fact"><dt>Visual cluster</dt><dd id="detail-cluster">—</dd></div>
+            <div class="fact"><dt>Ink coverage</dt><dd id="detail-ink">—</dd></div>
           </dl>
+          <div id="detail-palette" class="palette" aria-label="Dominant colours"></div>
           <p id="detail-description" class="detail-description"></p>
           <section class="detail-section">
             <h3>Tags</h3>
@@ -161,6 +374,10 @@
           <section class="detail-section">
             <h3>Collections</h3>
             <div id="detail-collections" class="chip-list"></div>
+          </section>
+          <section class="detail-section">
+            <h3>Visually similar</h3>
+            <div id="detail-similar" class="similar-strip"></div>
           </section>
           <p class="detail-source-wrap">
             <a id="detail-source" class="detail-source" href="" target="_blank" rel="noopener noreferrer">View on Flickr ↗</a>

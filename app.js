@@ -7,6 +7,15 @@
   const stats = (payload && payload.stats) || {};
   const collectionRecords =
     hasData && Array.isArray(payload.collections) ? payload.collections : [];
+  const analysisPayload = window.DOCXOLOGY_ART_ANALYSIS;
+  const analysis =
+    analysisPayload &&
+    analysisPayload.points &&
+    typeof analysisPayload.points === "object"
+      ? analysisPayload
+      : null;
+  const analysisClusters =
+    analysis && Array.isArray(analysis.clusters) ? analysis.clusters : [];
 
   const byId = (id) => document.getElementById(id);
   const dom = {
@@ -49,6 +58,19 @@
     detailPrev: byId("detail-prev"),
     detailNext: byId("detail-next"),
     detailClose: byId("detail-close"),
+    detailMap: byId("detail-map"),
+    detailCluster: byId("detail-cluster"),
+    detailInk: byId("detail-ink"),
+    detailPalette: byId("detail-palette"),
+    detailSimilar: byId("detail-similar"),
+    viewTabs: byId("view-tabs"),
+    galleryView: byId("gallery-view"),
+    mapView: byId("map-view"),
+    dashboardView: byId("dashboard-view"),
+    mapUnavailable: byId("map-unavailable"),
+    dashboardUnavailable: byId("dashboard-unavailable"),
+    mapShell: byId("map-shell"),
+    analysisGenerated: byId("analysis-generated"),
   };
 
   const motionQuery = window.matchMedia
@@ -73,6 +95,12 @@
   function formatNumber(value) {
     const number = Number(value);
     return Number.isFinite(number) ? number.toLocaleString() : text(value);
+  }
+
+  function formatPercent(value, digits) {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return "—";
+    return `${number.toFixed(digits == null ? 0 : digits)}%`;
   }
 
   function formatBytes(value) {
@@ -158,6 +186,12 @@
     const collections = Array.isArray(raw.collections) ? raw.collections : [];
     const date = text(raw.date) || text(raw.date_upload);
     const views = text(raw.views);
+    const id = text(raw.id);
+    const analysisPoint = analysis && analysis.points ? analysis.points[id] : null;
+    const analysisMetrics = analysis && analysis.metrics ? analysis.metrics[id] : null;
+    const cluster = analysisPoint
+      ? analysisClusters.find((item) => item.id === analysisPoint.cluster) || null
+      : null;
     const collectionWords = collections
       .map((collection) =>
         typeof collection === "string"
@@ -166,7 +200,7 @@
       )
       .join(" ");
     return Object.assign({}, raw, {
-      id: text(raw.id),
+      id,
       index,
       title,
       desc: text(raw.desc),
@@ -176,8 +210,21 @@
       views,
       viewsNumber: Number.parseInt(views.replace(/,/g, ""), 10) || 0,
       orientation: orientationOf(raw),
+      analysisPoint,
+      analysisMetrics,
+      cluster,
       searchText: normalizeSearch(
-        [title, text(raw.desc), tags.join(" "), collectionWords, text(raw.year), text(raw.decade), text(raw.id), date.slice(0, 10)].join(" ")
+        [
+          title,
+          text(raw.desc),
+          tags.join(" "),
+          collectionWords,
+          cluster ? cluster.label : "",
+          text(raw.year),
+          text(raw.decade),
+          id,
+          date.slice(0, 10),
+        ].join(" ")
       ),
     });
   }
@@ -197,6 +244,10 @@
   let ordered = [];
   let detailId = null;
   let detailTrigger = null;
+  let detailReturnHash = null;
+  let currentView = "gallery";
+  let mapReady = false;
+  let dashboardReady = false;
 
   // -------------------------------------------------------------------------
   // Theme
@@ -225,6 +276,7 @@
     const current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
     const next = current === "dark" ? "light" : "dark";
     applyTheme(next);
+    window.dispatchEvent(new CustomEvent("docxart:theme"));
     try {
       window.localStorage.setItem(THEME_KEY, next);
     } catch (error) {
@@ -378,6 +430,13 @@
     ordered = sortWorks(filtered, state.sort);
     renderGrid(ordered);
     dom.results.textContent = `${formatNumber(ordered.length)} of ${formatNumber(works.length)} works`;
+    if (mapReady) {
+      DocxArtMap.setVisibleIds(
+        ordered.map(function (work) {
+          return work.id;
+        })
+      );
+    }
     syncDetailNavigation();
   }
 
@@ -557,6 +616,74 @@
     }
   }
 
+  function renderPalette(work) {
+    if (!dom.detailPalette) return;
+    dom.detailPalette.replaceChildren();
+    const metrics = work.analysisMetrics;
+    if (!metrics || !Array.isArray(metrics.palette)) {
+      dom.detailPalette.hidden = true;
+      return;
+    }
+    dom.detailPalette.hidden = false;
+    const label = document.createElement("span");
+    label.className = "palette-label";
+    label.textContent = "Dominant palette";
+    dom.detailPalette.append(label);
+    metrics.palette.forEach(function (color) {
+      const swatch = document.createElement("span");
+      swatch.className = "palette-swatch";
+      swatch.style.background = text(color);
+      swatch.title = text(color);
+      dom.detailPalette.append(swatch);
+    });
+  }
+
+  function renderSimilar(work) {
+    if (!dom.detailSimilar) return;
+    dom.detailSimilar.replaceChildren();
+    if (!analysis) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = "Run make analyze to compute visual neighbours.";
+      dom.detailSimilar.append(empty);
+      return;
+    }
+    const neighbors = (analysis.neighbors && analysis.neighbors[work.id]) || [];
+    if (!neighbors.length) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = "No embedding neighbours recorded for this work.";
+      dom.detailSimilar.append(empty);
+      return;
+    }
+    neighbors.slice(0, 8).forEach(function (neighbor) {
+      const other = workIndex.get(text(neighbor.id));
+      if (!other) return;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "similar-card";
+      const image = document.createElement("img");
+      image.src = (other.thumb && other.thumb.file) || "";
+      image.alt = "";
+      image.loading = "lazy";
+      const title = document.createElement("span");
+      title.className = "similar-title";
+      title.textContent = other.title;
+      const score = document.createElement("span");
+      score.className = "similar-score";
+      score.textContent = `${formatPercent(neighbor.score * 100)} similar`;
+      button.append(image, title, score);
+      button.addEventListener("click", function () {
+        openById(other.id, {
+          updateHash: true,
+          preserveFilters: true,
+          returnHash: detailReturnHash,
+        });
+      });
+      dom.detailSimilar.append(button);
+    });
+  }
+
   function fillDetail(work) {
     detailId = work.id;
     resetZoom();
@@ -572,10 +699,24 @@
     dom.detailSize.textContent = formatBytes(highres.bytes);
     dom.detailViews.textContent = work.views ? formatNumber(work.viewsNumber) : "Unknown";
     renderLicense(work);
+    if (dom.detailCluster) {
+      dom.detailCluster.textContent = work.cluster ? work.cluster.label : "—";
+    }
+    if (dom.detailInk) {
+      dom.detailInk.textContent = work.analysisMetrics
+        ? formatPercent(work.analysisMetrics.ink * 100, 1)
+        : "—";
+    }
+    if (dom.detailMap) {
+      dom.detailMap.hidden = !analysis;
+      dom.detailMap.disabled = !analysis || !work.analysisPoint;
+    }
+    renderPalette(work);
 
     dom.detailDescription.textContent = work.desc || "No description recorded.";
     renderChipList(dom.detailTags, work.tags, "tag");
     renderChipList(dom.detailCollections, work.collections, "collection");
+    renderSimilar(work);
 
     const source = text(work.flickr_url);
     if (source) {
@@ -624,7 +765,11 @@
     }
     const wasOpen = dom.dialog.open;
     const trigger = document.activeElement;
-    ensureInResults(work);
+    const preserveFilters = Boolean(options && options.preserveFilters);
+    if (!preserveFilters) ensureInResults(work);
+    if (options && options.returnHash !== undefined) {
+      detailReturnHash = options.returnHash || null;
+    }
     fillDetail(work);
     if (!wasOpen) {
       detailTrigger = trigger instanceof HTMLElement ? trigger : null;
@@ -641,8 +786,13 @@
 
   function closeDialog(options) {
     const updateHash = !options || options.updateHash !== false;
+    const wasArtist = Boolean(currentArtId());
+    const target = detailReturnHash || "#/";
+    detailReturnHash = null;
     if (dom.dialog.open) dom.dialog.close();
-    if (updateHash && currentArtId()) location.replace("#/");
+    if (updateHash && wasArtist && location.hash !== target) {
+      location.hash = target;
+    }
   }
 
   function currentArtId() {
@@ -655,22 +805,116 @@
     }
   }
 
+  function parseRoute() {
+    const hash = location.hash || "";
+    let match = hash.match(/^#\/art\/([^/]+)\/?$/);
+    if (match) {
+      try {
+        return { name: "art", id: decodeURIComponent(match[1]) };
+      } catch (error) {
+        return { name: "art", id: match[1] };
+      }
+    }
+    match = hash.match(/^#\/map(?:\/([^/]+))?\/?$/);
+    if (match) {
+      let id = match[1] || null;
+      if (id) {
+        try {
+          id = decodeURIComponent(id);
+        } catch (error) {
+          // keep the raw id
+        }
+      }
+      return { name: "map", id };
+    }
+    if (hash === "#/dashboard" || hash === "#dashboard") {
+      return { name: "dashboard", id: null };
+    }
+    return { name: "gallery", id: null };
+  }
+
+  function routeHash(view, id) {
+    if (view === "map") return id ? `#/map/${encodeURIComponent(id)}` : "#/map";
+    if (view === "dashboard") return "#/dashboard";
+    return "#/";
+  }
+
+  function setView(view, options) {
+    const settings = options || {};
+    currentView = view;
+    document.body.dataset.view = view;
+    dom.galleryView.hidden = view !== "gallery";
+    dom.mapView.hidden = view !== "map";
+    dom.dashboardView.hidden = view !== "dashboard";
+    if (dom.viewTabs) {
+      dom.viewTabs.querySelectorAll(".view-tab").forEach(function (tab) {
+        const active = tab.dataset.view === view;
+        tab.classList.toggle("is-active", active);
+        tab.setAttribute("aria-selected", String(active));
+      });
+    }
+    if (view === "map") {
+      if (mapReady) {
+        DocxArtMap.setActive(true);
+        requestAnimationFrame(function () {
+          DocxArtMap.resize();
+          if (settings.focusId) DocxArtMap.focusWork(settings.focusId);
+        });
+      } else if (dom.mapUnavailable) {
+        dom.mapUnavailable.hidden = false;
+        if (dom.mapShell) dom.mapShell.hidden = true;
+      }
+    } else if (mapReady) {
+      DocxArtMap.setActive(false);
+    }
+    if (view === "dashboard") {
+      if (dashboardReady) {
+        DocxArtDashboard.setActive(true);
+      } else if (dom.dashboardUnavailable) {
+        dom.dashboardUnavailable.hidden = false;
+      }
+    } else if (dashboardReady) {
+      DocxArtDashboard.setActive(false);
+    }
+    if (settings.updateHash) {
+      const target = routeHash(view, settings.focusId);
+      if (location.hash !== target) {
+        window.history.replaceState(null, "", target);
+      }
+    }
+  }
+
   function syncFromHash() {
-    const id = currentArtId();
-    if (!id) {
-      closeDialog({ updateHash: false });
+    const route = parseRoute();
+    if (route.name === "art") {
+      if (!workIndex.has(route.id)) {
+        closeDialog({ updateHash: false });
+        window.history.replaceState(null, "", "#/");
+        return;
+      }
+      const preserveFilters = currentView === "map" || currentView === "dashboard";
+      if (!preserveFilters) setView("gallery", { updateHash: false });
+      openById(route.id, {
+        updateHash: false,
+        preserveFilters,
+        returnHash: preserveFilters
+          ? currentView === "map"
+            ? "#/map"
+            : "#/dashboard"
+          : undefined,
+      });
       return;
     }
-    if (dom.dialog.open && detailId === id) {
-      syncDetailNavigation();
+    closeDialog({ updateHash: false });
+    if (route.name === "map") {
+      setView("map", { updateHash: false, focusId: route.id });
       return;
     }
-    if (!workIndex.has(id)) {
-      closeDialog({ updateHash: false });
-      location.replace("#/");
+    if (route.name === "dashboard") {
+      setView("dashboard", { updateHash: false });
       return;
     }
-    openById(id, { updateHash: false });
+    setView("gallery", { updateHash: false });
   }
 
   function stepDetail(direction) {
@@ -845,6 +1089,20 @@
       return;
     }
 
+    if (!dom.dialog.open && !isEditable(event.target)) {
+      const shortcuts = { g: "gallery", m: "map", d: "dashboard" };
+      const view = shortcuts[event.key.toLowerCase()];
+      if (view) {
+        event.preventDefault();
+        setView(view, { updateHash: true });
+        window.scrollTo({
+          top: 0,
+          behavior: prefersReducedMotion() ? "auto" : "smooth",
+        });
+        return;
+      }
+    }
+
     if (dom.dialog.open && !isEditable(event.target)) {
       if (event.key === "ArrowLeft") {
         event.preventDefault();
@@ -855,6 +1113,121 @@
       }
     }
   });
+
+  // -------------------------------------------------------------------------
+  // Analysis views
+
+  function openFromMap(id) {
+    openById(id, {
+      updateHash: true,
+      preserveFilters: true,
+      returnHash: "#/map",
+    });
+  }
+
+  function openFromDashboard(id) {
+    openById(id, {
+      updateHash: true,
+      preserveFilters: true,
+      returnHash: "#/dashboard",
+    });
+  }
+
+  function filterByTag(tag) {
+    if (!tag) return;
+    closeDialog({ updateHash: false });
+    resetState({ keepSort: true });
+    state.tag = text(tag);
+    syncControls();
+    applyFilters();
+    setView("gallery", { updateHash: true });
+    scrollToGallery();
+  }
+
+  function filterByCollection(slug) {
+    if (!slug) return;
+    closeDialog({ updateHash: false });
+    resetState({ keepSort: true });
+    state.collection = text(slug);
+    syncControls();
+    applyFilters();
+    setView("gallery", { updateHash: true });
+    scrollToGallery();
+  }
+
+  function showMapCluster(clusterId) {
+    setView("map", { updateHash: false });
+    requestAnimationFrame(function () {
+      if (!mapReady) return;
+      DocxArtMap.setActive(true);
+      DocxArtMap.resize();
+      DocxArtMap.focusCluster(clusterId);
+    });
+    if (location.hash !== "#/map") {
+      window.history.replaceState(null, "", "#/map");
+    }
+  }
+
+  function initAnalysisViews() {
+    if (analysis) {
+      if (dom.analysisGenerated) {
+        dom.analysisGenerated.textContent = `Vision analysis: ${formatNumber(analysis.count)} embeddings · ${formatNumber(analysis.model.dimensions)}-d ${analysis.model.name} r${analysis.model.revision}`;
+      }
+      if (window.DocxArtMap) {
+        mapReady = DocxArtMap.init({
+          analysis: analysis,
+          works: works,
+          collections: collectionRecords,
+          byId: workIndex,
+          onOpen: openFromMap,
+        });
+      }
+      if (window.DocxArtDashboard) {
+        dashboardReady = DocxArtDashboard.init({
+          analysis: analysis,
+          works: works,
+          stats: stats,
+          collections: collectionRecords,
+          byIdMap: workIndex,
+          formatBytes: formatBytes,
+          formatNumber: formatNumber,
+          formatDate: formatDate,
+          onOpen: openFromDashboard,
+          onFilterTag: filterByTag,
+          onFilterCollection: filterByCollection,
+          onShowMapCluster: showMapCluster,
+        });
+      }
+    }
+    if (!mapReady) {
+      if (dom.mapUnavailable) dom.mapUnavailable.hidden = false;
+      if (dom.mapShell) dom.mapShell.hidden = true;
+    }
+    if (!dashboardReady) {
+      if (dom.dashboardUnavailable) dom.dashboardUnavailable.hidden = false;
+    }
+  }
+
+  if (dom.viewTabs) {
+    dom.viewTabs.addEventListener("click", function (event) {
+      const tab = event.target.closest(".view-tab");
+      if (!tab) return;
+      const view = text(tab.dataset.view);
+      if (!view) return;
+      if (dom.dialog.open) closeDialog({ updateHash: false });
+      setView(view, { updateHash: true });
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    });
+  }
+
+  if (dom.detailMap) {
+    dom.detailMap.addEventListener("click", function () {
+      const id = detailId;
+      if (!id) return;
+      closeDialog({ updateHash: false });
+      setView("map", { updateHash: true, focusId: id });
+    });
+  }
 
   // -------------------------------------------------------------------------
   // Boot
@@ -874,6 +1247,7 @@
 
     buildFilters();
     renderCollections();
+    initAnalysisViews();
     applyFilters();
     syncFromHash();
   } else {

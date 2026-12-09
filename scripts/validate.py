@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sys
 from collections import Counter
@@ -22,6 +23,9 @@ from scripts.common import format_bytes, read_json, sha256_file  # noqa: E402
 from scripts.image_probe import detect_format, image_dimensions  # noqa: E402
 
 SITE_ASSIGNMENT = re.compile(r"window\.DOCXOLOGY_ART\s*=\s*(\{.*\})\s*;\s*$", re.S)
+ANALYSIS_ASSIGNMENT = re.compile(
+    r"window\.DOCXOLOGY_ART_ANALYSIS\s*=\s*(\{.*\})\s*;\s*$", re.S
+)
 ERROR_LIMIT = 25
 
 
@@ -247,7 +251,99 @@ def validate(
                         if not rel.startswith("images/"):
                             errors.append(f"data/artworks.js: {item.get('id')} {key} is not local")
 
-    for name in ("index.html", "style.css", "app.js"):
+    analysis_path = data_dir / "analysis.js"
+    analysis_points = 0
+    if not analysis_path.is_file():
+        if not allow_incomplete:
+            errors.append("missing data/analysis.js (run scripts/analyze_images.py)")
+    else:
+        match = ANALYSIS_ASSIGNMENT.search(analysis_path.read_text(encoding="utf-8"))
+        if not match:
+            errors.append("data/analysis.js: window.DOCXOLOGY_ART_ANALYSIS assignment not found")
+        else:
+            try:
+                analysis = json.loads(match.group(1))
+            except json.JSONDecodeError as exc:
+                errors.append(f"data/analysis.js: invalid JSON payload: {exc}")
+                analysis = None
+            if isinstance(analysis, dict):
+                points = analysis.get("points") or {}
+                clusters = analysis.get("clusters") or []
+                neighbors = analysis.get("neighbors") or {}
+                metrics = analysis.get("metrics") or {}
+                analysis_points = len(points)
+                if analysis.get("count") != len(records):
+                    errors.append("data/analysis.js: count does not match artworks.json")
+                if set(map(str, points)) != set(ids):
+                    errors.append("data/analysis.js: point ids do not match artworks.json")
+                cluster_ids = {item.get("id") for item in clusters if isinstance(item, dict)}
+                if len(cluster_ids) != len(clusters):
+                    errors.append("data/analysis.js: duplicate or missing cluster ids")
+                for cluster in clusters:
+                    if not isinstance(cluster, dict):
+                        errors.append("data/analysis.js: cluster must be an object")
+                        continue
+                    if not cluster.get("label"):
+                        errors.append(f"data/analysis.js: cluster {cluster.get('id')} has no label")
+                    if cluster.get("representative") not in set(ids):
+                        errors.append(
+                            f"data/analysis.js: cluster {cluster.get('id')} representative is unknown"
+                        )
+                    if not isinstance(cluster.get("size"), int) or cluster["size"] <= 0:
+                        errors.append(f"data/analysis.js: cluster {cluster.get('id')} has bad size")
+                if sum(int(item.get("size") or 0) for item in clusters) != len(records):
+                    errors.append("data/analysis.js: cluster sizes do not sum to artwork count")
+                for photo_id, point in points.items():
+                    if not isinstance(point, dict):
+                        errors.append(f"data/analysis.js: point {photo_id} must be an object")
+                        continue
+                    for field in ("x", "y", "z", "px", "py"):
+                        value = point.get(field)
+                        if not isinstance(value, (int, float)) or not math.isfinite(value):
+                            errors.append(f"data/analysis.js: point {photo_id}.{field} is not finite")
+                    cluster_id = point.get("cluster")
+                    if cluster_id not in cluster_ids:
+                        errors.append(f"data/analysis.js: point {photo_id} references unknown cluster")
+                for photo_id in ids:
+                    entry = neighbors.get(photo_id)
+                    if not isinstance(entry, list) or not entry:
+                        errors.append(f"data/analysis.js: missing neighbours for {photo_id}")
+                        continue
+                    for neighbor in entry:
+                        if not isinstance(neighbor, dict) or str(neighbor.get("id")) not in set(ids):
+                            errors.append(f"data/analysis.js: {photo_id} has an unknown neighbour")
+                        score = neighbor.get("score") if isinstance(neighbor, dict) else None
+                        if not isinstance(score, (int, float)) or not -1.001 <= float(score) <= 1.001:
+                            errors.append(f"data/analysis.js: {photo_id} has an invalid neighbour score")
+                for photo_id in ids:
+                    metric = metrics.get(photo_id)
+                    if not isinstance(metric, dict):
+                        errors.append(f"data/analysis.js: missing image metrics for {photo_id}")
+                        continue
+                    palette = metric.get("palette")
+                    if not isinstance(palette, list) or not palette:
+                        errors.append(f"data/analysis.js: {photo_id} has no palette")
+                    else:
+                        for colour in palette:
+                            if not isinstance(colour, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", colour):
+                                errors.append(f"data/analysis.js: {photo_id} has an invalid palette colour")
+                    if not re.fullmatch(r"[0-9a-f]{16}", str(metric.get("hash", ""))):
+                        errors.append(f"data/analysis.js: {photo_id} has an invalid average hash")
+                duplicates = analysis.get("duplicates") or {}
+                for group in duplicates.get("groups") or []:
+                    if not isinstance(group, dict):
+                        errors.append("data/analysis.js: duplicate group must be an object")
+                        continue
+                    group_ids = [str(value) for value in group.get("ids") or []]
+                    if len(group_ids) < 2 or not set(group_ids) <= set(ids):
+                        errors.append("data/analysis.js: duplicate group has invalid ids")
+                    if group.get("size") != len(group_ids):
+                        errors.append("data/analysis.js: duplicate group size does not match ids")
+                aggregates = analysis.get("aggregates") or {}
+                if not isinstance(aggregates.get("timeline"), list):
+                    errors.append("data/analysis.js: missing timeline aggregates")
+
+    for name in ("index.html", "style.css", "app.js", "map.js", "dashboard.js"):
         if not (root / name).is_file():
             errors.append(f"missing {name}")
 
@@ -256,6 +352,7 @@ def validate(
         "artworks": len(records),
         "collections": len(collection_defs),
         "images": len(images),
+        "analysis_points": analysis_points,
         "highres_bytes": manifest_totals["highres_bytes"],
         "thumb_bytes": manifest_totals["thumb_bytes"],
         "errors": errors,
@@ -289,6 +386,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  artworks:    {summary['artworks']}")
         print(f"  collections: {summary['collections']}")
         print(f"  images:      {summary['images']}")
+        print(f"  analysis:    {summary['analysis_points']} embeddings")
         print(
             "  high-res:    "
             f"{format_bytes(summary['highres_bytes'])} + thumbs {format_bytes(summary['thumb_bytes'])}"

@@ -2,10 +2,11 @@ PYTHON ?= python3
 WORKERS ?= 3
 RESOLVE_INTERVAL ?= 1
 FETCH_INTERVAL ?= 1
+ANALYSIS_DEPS ?= --with numpy --with scikit-learn --with pillow
 
-.PHONY: all sync resolve fetch site check test serve clean-partials
+.PHONY: all sync resolve fetch analyze site check test serve clean-partials
 
-all: sync resolve fetch site check
+all: sync resolve fetch site analyze check
 
 sync:
 	$(PYTHON) scripts/sync_artworks.py
@@ -20,6 +21,9 @@ fetch:
 		--workers $(WORKERS) \
 		--min-interval $(FETCH_INTERVAL) \
 		--upgrade
+
+analyze:
+	uv run $(ANALYSIS_DEPS) python3 scripts/analyze_images.py
 
 site:
 	$(PYTHON) scripts/build_site.py
