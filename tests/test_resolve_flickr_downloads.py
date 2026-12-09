@@ -42,6 +42,21 @@ Download the Large 2048 size
 </body></html>
 """
 
+INDEX_SMALL = """
+<html><body>
+<a href="/photos/daniel_friedman/123/sizes/z/">Medium 640</a>
+<a href="/photos/daniel_friedman/123/sizes/m/">Small 240</a>
+</body></html>
+"""
+
+PAGE_640 = """
+<html><body>
+<a href="https://www.flickr.com/photo_download.gne?size=z&amp;id=123&amp;secret=small">
+Download the Medium 640 size
+</a>
+</body></html>
+"""
+
 
 class ParserTests(unittest.TestCase):
     def test_parse_download_unescapes_ampersands(self) -> None:
@@ -85,6 +100,18 @@ class ResolveTests(unittest.TestCase):
         self.assertEqual(record["tier"], "Large 2048")
         self.assertEqual(record["size"], "k")
         self.assertEqual(fetch.call_count, 3)
+
+    def test_falls_back_to_small_size_when_no_highres_exists(self) -> None:
+        pages = [PAGE_NO_4K, INDEX_SMALL, PAGE_640]
+        with mock.patch.object(resolver, "fetch_html", side_effect=pages):
+            record = resolver.resolve_one(
+                "123",
+                base="https://www.flickr.com/photos/43693624@N07",
+                tier="4k",
+                timeout=1,
+            )
+        self.assertEqual(record["tier"], "Medium 640")
+        self.assertEqual(record["size"], "z")
 
     def test_raises_when_no_size_is_available(self) -> None:
         pages = [PAGE_NO_4K, INDEX_PAGE, PAGE_NO_4K, PAGE_NO_4K]

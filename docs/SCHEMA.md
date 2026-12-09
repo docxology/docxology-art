@@ -194,7 +194,10 @@ static candidates, so a stale CDN URL is never preferred.
 ```
 
 `complete` is true only when every artwork id in `data/artworks.json` has an
-entry and `failures` is empty.  `totals` sums the recorded byte counts.
+entry and `failures` is empty.  `totals` sums the recorded byte counts.  The
+nested `thumb.tier` is `Medium 640` when the preview came from Flickr and
+`Local 640` when `fetch_images.py --thumb-mode local` generated it from the
+high-resolution file with `sips`.
 
 ## `data/stats.json`
 

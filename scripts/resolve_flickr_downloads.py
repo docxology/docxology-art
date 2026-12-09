@@ -62,6 +62,17 @@ LABEL_TO_SLUG = {
     "Original": "o",
 }
 SLUG_TO_LABEL = {slug: label for label, slug in LABEL_TO_SLUG.items()}
+# A few old uploads only expose the standard small sizes.  Keep them in the
+# archive rather than failing the whole work; the manifest records the actual
+# tier so the viewer never claims more resolution than the file has.
+SMALL_FALLBACK = (
+    ("o", "Original"),
+    ("z", "Medium 640"),
+    ("c", "Medium 800"),
+    ("w", "Small 400"),
+    ("n", "Small 320"),
+    ("m", "Small"),
+)
 DOWNLOAD_RE = re.compile(
     r"https://www\.flickr\.com/photo_download\.gne\?"
     r"size=([a-z0-9]+)(?:&amp;|&)id=(\d+)(?:&amp;|&)secret=([a-z0-9]+)"
@@ -195,9 +206,33 @@ def resolve_one(
             "width": dimensions[0] if dimensions else None,
             "height": dimensions[1] if dimensions else None,
         }
+    for slug, label in SMALL_FALLBACK:
+        if slug not in available:
+            continue
+        page_url = f"{base}/{photo_id}/sizes/{slug}/"
+        try:
+            page = fetch_html(page_url, timeout=timeout)
+        except ResolveError as exc:
+            errors.append(str(exc))
+            continue
+        link = parse_download(page, size_slug=slug)
+        if not link:
+            errors.append(f"{label}: no download link on {page_url}")
+            continue
+        resolved_slug, pid, download_url = link
+        dimensions = parse_dimensions(page)
+        return {
+            "tier": label,
+            "size": resolved_slug,
+            "photo_id": pid,
+            "page_url": page_url,
+            "url": download_url,
+            "width": dimensions[0] if dimensions else None,
+            "height": dimensions[1] if dimensions else None,
+        }
     raise ResolveError(
         "; ".join(errors)
-        or f"no available high-resolution size for {photo_id} (saw {sorted(available)})"
+        or f"no available size for {photo_id} (saw {sorted(available)})"
     )
 
 
