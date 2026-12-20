@@ -29,9 +29,9 @@ date, and render toggles. `preamble.md` supplies the XeLaTeX preamble.
 
 ## Figures
 
-The three PNGs are authored assets under `figures/`. They are generated from
-the archive's own outputs by `scripts/build_manuscript_figures.py`; this
-manuscript directory does not synthesize them at render time.
+The three committed PNGs under [`figures/`](figures/README.md) are generated
+from the archive's data by `scripts/build_manuscript_figures.py`. The renderer
+uses those PNGs as inputs.
 
 | Label | File | Registry |
 |---|---|---|
@@ -78,6 +78,13 @@ The configuration enables PDF and HTML and disables slides, DOCX, and EPUB.
 The renderer writes the combined PDF and reports under the source checkout's
 `output/` tree. Check the PDF, the combined and split HTML, the figure
 alternatives, the tables, and every bibliography target before release.
+
+For a manuscript-only check, use the committed plot PNGs and figure registry.
+The render and validation commands can run with the manuscript, metadata, and
+other non-gallery files in an isolated checkout. They need no Flickr downloads
+or Vision embedding run when the figure inputs are unchanged. Use the complete
+image tree for the archive and release checks in the
+[publication guide](../PUBLISHING.md#preflight).
 
 ## License
 
