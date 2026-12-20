@@ -86,6 +86,17 @@ or Vision embedding run when the figure inputs are unchanged. Use the complete
 image tree for the archive and release checks in the
 [publication guide](../PUBLISHING.md#preflight).
 
+## Retained render outputs
+
+- Read the [combined PDF](output/pdf/docxology-art_combined.pdf) or
+  [HTML edition](output/web/index.html).
+- Review the [validation report](output/reports/validation_report.md) and
+  [rendered provenance](output/reports/rendered_provenance.json) for the
+  retained render.
+
+The checked-in copies are generated publication artifacts. A fresh build
+writes to `output/` at the repository root.
+
 ## License
 
 The repository and this manuscript are CC BY-NC 4.0. The archived images
