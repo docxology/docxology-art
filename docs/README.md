@@ -26,6 +26,8 @@ Pages artifact.
    registry, and the render procedure.
 9. [`PUBLISHING.md`](PUBLISHING.md) — release runbook for GitHub, Pages, and
    Zenodo.
+10. [`api/README.md`](api/README.md) — command-line, artifact, and browser
+    interfaces.
 
 ## Documentation map
 
@@ -33,6 +35,7 @@ Pages artifact.
 | --- | --- |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | How the stages, viewer, manuscript, and publication artifacts fit together. |
 | [`SCHEMA.md`](SCHEMA.md) | What each generated file contains and which script owns it. |
+| [`api/README.md`](api/README.md) | How to use the scripts, data files, and browser routes as interfaces. |
 | [`ANALYSIS.md`](ANALYSIS.md) | How the 768-dimensional Vision embeddings become maps, clusters, neighbours, metrics, and duplicate candidates. |
 | [`SITE.md`](SITE.md) | How to use the gallery, map, dashboard, and detail dialog; what differs between the local archive and the public Pages build. |
 | [`OPERATIONS.md`](OPERATIONS.md) | How to set up, refresh, resume, throttle, validate, and recover the archive. |
