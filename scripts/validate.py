@@ -27,6 +27,10 @@ ANALYSIS_ASSIGNMENT = re.compile(
     r"window\.DOCXOLOGY_ART_ANALYSIS\s*=\s*(\{.*\})\s*;\s*$", re.S
 )
 ERROR_LIMIT = 25
+EXPECTED_CLUSTERS = 12
+EXPECTED_NEIGHBORS = 12
+EXPECTED_CLOSEST_PAIRS = 24
+EXPECTED_OUTLIERS = 12
 
 
 def _check_image(
@@ -99,13 +103,12 @@ def validate(
     records = []
     if isinstance(artworks_payload, dict):
         records = list(artworks_payload.get("artworks") or [])
+        if artworks_payload.get("count") != len(records):
+            errors.append(
+                f"artworks.json: count {artworks_payload.get('count')} != records {len(records)}"
+            )
     elif artworks_payload is not None:
         errors.append("artworks.json: top level must be an object")
-
-    if artworks_payload is not None and artworks_payload.get("count") != len(records):
-        errors.append(
-            f"artworks.json: count {artworks_payload.get('count')} != records {len(records)}"
-        )
     ids = [str(record.get("id")) for record in records]
     if len(ids) != len(set(ids)):
         errors.append("artworks.json: duplicate artwork ids")
@@ -276,6 +279,10 @@ def validate(
                     errors.append("data/analysis.js: count does not match artworks.json")
                 if set(map(str, points)) != set(ids):
                     errors.append("data/analysis.js: point ids do not match artworks.json")
+                if len(clusters) != EXPECTED_CLUSTERS:
+                    errors.append(
+                        f"data/analysis.js: expected {EXPECTED_CLUSTERS} clusters, found {len(clusters)}"
+                    )
                 cluster_ids = {item.get("id") for item in clusters if isinstance(item, dict)}
                 if len(cluster_ids) != len(clusters):
                     errors.append("data/analysis.js: duplicate or missing cluster ids")
@@ -309,12 +316,37 @@ def validate(
                     if not isinstance(entry, list) or not entry:
                         errors.append(f"data/analysis.js: missing neighbours for {photo_id}")
                         continue
+                    if len(entry) != EXPECTED_NEIGHBORS:
+                        errors.append(
+                            f"data/analysis.js: {photo_id} has {len(entry)} neighbours, "
+                            f"expected {EXPECTED_NEIGHBORS}"
+                        )
+                    neighbor_ids = [
+                        str(neighbor.get("id")) for neighbor in entry if isinstance(neighbor, dict)
+                    ]
+                    if len(neighbor_ids) != len(set(neighbor_ids)):
+                        errors.append(f"data/analysis.js: {photo_id} has duplicate neighbours")
+                    if photo_id in neighbor_ids:
+                        errors.append(f"data/analysis.js: {photo_id} is its own neighbour")
                     for neighbor in entry:
                         if not isinstance(neighbor, dict) or str(neighbor.get("id")) not in set(ids):
                             errors.append(f"data/analysis.js: {photo_id} has an unknown neighbour")
                         score = neighbor.get("score") if isinstance(neighbor, dict) else None
                         if not isinstance(score, (int, float)) or not -1.001 <= float(score) <= 1.001:
                             errors.append(f"data/analysis.js: {photo_id} has an invalid neighbour score")
+                closest_pairs = analysis.get("closest_pairs")
+                if not isinstance(closest_pairs, list) or len(closest_pairs) != EXPECTED_CLOSEST_PAIRS:
+                    errors.append(
+                        "data/analysis.js: closest_pairs must contain "
+                        f"{EXPECTED_CLOSEST_PAIRS} pairs"
+                    )
+                outliers = analysis.get("outliers")
+                if not isinstance(outliers, list) or len(outliers) != EXPECTED_OUTLIERS:
+                    errors.append(
+                        f"data/analysis.js: outliers must contain {EXPECTED_OUTLIERS} ids"
+                    )
+                elif not set(map(str, outliers)) <= set(ids):
+                    errors.append("data/analysis.js: outliers reference unknown artwork ids")
                 for photo_id in ids:
                     metric = metrics.get(photo_id)
                     if not isinstance(metric, dict):

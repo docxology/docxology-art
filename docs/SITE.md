@@ -25,7 +25,9 @@ python3 scripts/serve.py --open --port 8000
 ```
 
 `make serve` serves the repository root with a standard-library HTTP server at
-<http://127.0.0.1:8000/>. HTML, CSS, and JavaScript are sent with no-cache
+<http://127.0.0.1:8000/>. Dot-directories such as `.git`, `.cache`, and
+`.venv` return 404, and binding to a non-loopback address requires
+`--allow-non-loopback`. HTML, CSS, and JavaScript are sent with no-cache
 headers, so a rebuild appears on refresh. The server is for local use only; the
 public artifact is static files.
 

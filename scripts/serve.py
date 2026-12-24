@@ -12,11 +12,12 @@ from __future__ import annotations
 import argparse
 import functools
 import http.server
+import ipaddress
 import sys
 import threading
 import webbrowser
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 try:
     from .common import REPO_ROOT
@@ -29,6 +30,16 @@ NO_CACHE_SUFFIXES = (".html", ".htm", ".js", ".css")
 class ArchiveRequestHandler(http.server.SimpleHTTPRequestHandler):
     """Static handler with no-cache headers for the viewer itself."""
 
+    def _is_public_path(self) -> bool:
+        path = unquote(urlsplit(self.path).path)
+        return not any(segment.startswith(".") for segment in path.split("/"))
+
+    def send_head(self):
+        if not self._is_public_path():
+            self.send_error(http.HTTPStatus.NOT_FOUND)
+            return None
+        return super().send_head()
+
     def end_headers(self) -> None:
         path = urlsplit(self.path).path.lower()
         if path.endswith(NO_CACHE_SUFFIXES) or path.endswith("/") or path == "":
@@ -36,6 +47,15 @@ class ArchiveRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Pragma", "no-cache")
             self.send_header("Expires", "0")
         super().end_headers()
+
+
+def _is_loopback(host: str) -> bool:
+    if host == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
 
 
 def _port(value: str) -> int:
@@ -65,6 +85,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--host", default="127.0.0.1", help="bind address (default: 127.0.0.1)")
     parser.add_argument("--port", type=_port, default=8000, help="port (default: 8000)")
     parser.add_argument(
+        "--allow-non-loopback",
+        action="store_true",
+        help="permit binding to a non-loopback address (exposes the archive to the network)",
+    )
+    parser.add_argument(
         "--open",
         action="store_true",
         help="open the local viewer in the default browser",
@@ -74,6 +99,13 @@ def main(argv: list[str] | None = None) -> int:
     root = (args.root or REPO_ROOT).expanduser().resolve()
     if not root.is_dir():
         print(f"error: not a directory: {root}", file=sys.stderr)
+        return 1
+    if not _is_loopback(args.host) and not args.allow_non_loopback:
+        print(
+            f"error: refusing to bind non-loopback address {args.host!r}; "
+            "pass --allow-non-loopback to expose the archive on the network",
+            file=sys.stderr,
+        )
         return 1
 
     handler = functools.partial(ArchiveRequestHandler, directory=str(root))
