@@ -183,13 +183,13 @@ Zenodo distinguishes a stable concept DOI from an immutable version DOI:
 | --- | --- | --- |
 | Concept | [`10.5281/zenodo.25024929`](https://doi.org/10.5281/zenodo.25024929) | Stable citation identifier; resolves to the latest version. |
 | Version | [`10.5281/zenodo.25024930`](https://doi.org/10.5281/zenodo.25024930) | Immutable record for version `1.0.0`. |
-| Draft | `25024930` | Reserved Zenodo deposit; not yet published. |
 | Record | <https://zenodo.org/records/25024930> | Version record URL. |
 
-As of 2026-12-09 the deposit is **reserved, not yet published**. The
-manuscript's publication metadata and `CITATION.cff` use the concept DOI for
-the citation and record the version DOI for the exact deposit. The expected
-public site is <https://docxology.github.io/docxology-art/>.
+As of 2026-12-09 the deposit is **published** and both DOIs resolve to the
+public version `1.0.0` record. The manuscript's publication metadata and
+`CITATION.cff` use the concept DOI for the citation and record the version DOI
+for the exact deposit. The expected public site is
+<https://docxology.github.io/docxology-art/>.
 
 Suggested citation for the archive:
 

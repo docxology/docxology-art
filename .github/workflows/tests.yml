@@ -2,6 +2,8 @@ name: Archive unit tests
 
 "on":
   pull_request:
+  push:
+    branches: [main]
 
 permissions:
   contents: read
@@ -26,3 +28,26 @@ jobs:
 
       - name: Run archive unit tests
         run: make test
+
+  analysis-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out test sources and fixtures
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            tests
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Run analysis unit tests
+        run: uv run --with numpy --with scikit-learn --with pillow python3 -m unittest tests.test_analysis -v

@@ -18,7 +18,7 @@ Run commands from the repository root. Each linked Python entry point accepts
 | `make analyze` · [`analyze_images.py`](../../scripts/analyze_images.py) | Uses local images and [`vision_embed.swift`](../../scripts/vision_embed.swift) on macOS to build `data/analysis.js`. `--force-embeddings` refreshes the embedding cache. |
 | `make figures` · [`build_manuscript_figures.py`](../../scripts/build_manuscript_figures.py) | Builds [three PNGs](../manuscript/figures/README.md) from existing viewer and analysis data. Use `--output-dir` for a separate destination. |
 | `make check` · [`validate.py`](../../scripts/validate.py) | Checks the archive and generated data. `--json` emits machine-readable results and `--hash` also re-hashes the images. |
-| `make serve` · [`serve.py`](../../scripts/serve.py) | Serves the checkout as static files on `127.0.0.1:8000` by default. `--host` and `--port` set the bind address. |
+| `make serve` · [`serve.py`](../../scripts/serve.py) | Serves the checkout as static files on `127.0.0.1:8000` by default. `--host` and `--port` set the bind address; dot-directories are hidden, and a non-loopback `--host` requires `--allow-non-loopback`. |
 | [`build_pages.py`](../../scripts/build_pages.py) | Builds the bounded GitHub Pages tree in `_site/`. `--check-size` checks an existing artifact without rebuilding it. |
 | [`build_release_bundle.py`](../../scripts/build_release_bundle.py) | Builds the release ZIP and manifest. `--output` and `--manifest` select their destinations. |
 | [`publish_zenodo.py`](../../scripts/publish_zenodo.py) | Uses the Zenodo API to inspect or update a deposit. `--status` is the read-only mode. See the [release procedure](../PUBLISHING.md#3-upload-and-publish-the-zenodo-record) for the mutating modes. |

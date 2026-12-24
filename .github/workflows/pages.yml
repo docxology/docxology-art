@@ -30,6 +30,12 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Validate archive
+        run: python3 scripts/validate.py
+
+      - name: Run archive unit tests
+        run: make test
+
       - name: Build bounded Pages artifact
         run: python3 scripts/build_pages.py
 
