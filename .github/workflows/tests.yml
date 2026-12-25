@@ -18,18 +18,19 @@ jobs:
         with:
           # The 3 GB images/ tree is intentionally omitted; `--skip-image-checks`
           # validates the metadata, manifest, and generated payloads without it.
+          sparse-checkout-cone-mode: false
           sparse-checkout: |
-            scripts
-            tests
-            data
-            index.html
-            style.css
-            app.js
-            map.js
-            dashboard.js
-            LICENSE
-            LICENSE-IMAGES.md
-            CITATION.cff
+            /scripts/
+            /tests/
+            /data/
+            /index.html
+            /style.css
+            /app.js
+            /map.js
+            /dashboard.js
+            /LICENSE
+            /LICENSE-IMAGES.md
+            /CITATION.cff
           persist-credentials: false
 
       - name: Set up Python
