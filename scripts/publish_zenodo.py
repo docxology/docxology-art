@@ -467,6 +467,7 @@ def main(argv: list[str] | None = None) -> int:
 
         seen_paths: set[Path] = set()
         seen_names: set[str] = set()
+        uploads: list[Path] = []
         for raw_path in args.upload:
             path = _resolve_path(raw_path)
             if path in seen_paths:
@@ -478,6 +479,8 @@ def main(argv: list[str] | None = None) -> int:
                 )
             seen_paths.add(path)
             seen_names.add(path.name)
+            uploads.append(path)
+        for path in uploads:
             _upload_file(bucket_url, path, token, args.timeout)
 
         if args.publish:

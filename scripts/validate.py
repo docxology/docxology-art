@@ -31,6 +31,14 @@ EXPECTED_CLUSTERS = 12
 EXPECTED_NEIGHBORS = 12
 EXPECTED_CLOSEST_PAIRS = 24
 EXPECTED_OUTLIERS = 12
+LICENSE_URL_PREFIX = "https://creativecommons.org/licenses/by-nc/"
+KNOWN_LICENSES = {
+    "CC BY-NC 2.0": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "CC BY-NC 4.0": "https://creativecommons.org/licenses/by-nc/4.0/",
+}
+LICENSE_SUMMARY_LINE = re.compile(
+    r"^-\s+(\d+)\s+works?:\s+\[([^\]]+)\]\(([^)]+)\)", re.M
+)
 
 
 def _check_image(
@@ -79,7 +87,11 @@ def _recompute_top_tags(records: list[dict], limit: int = 60) -> list[dict]:
 
 
 def validate(
-    root: Path, *, verify_hash: bool = False, allow_incomplete: bool = False
+    root: Path,
+    *,
+    verify_hash: bool = False,
+    allow_incomplete: bool = False,
+    skip_image_checks: bool = False,
 ) -> tuple[list[str], dict]:
     errors: list[str] = []
     data_dir = root / "data"
@@ -112,6 +124,7 @@ def validate(
     ids = [str(record.get("id")) for record in records]
     if len(ids) != len(set(ids)):
         errors.append("artworks.json: duplicate artwork ids")
+    license_counts: Counter[tuple[str, str]] = Counter()
     for record in records:
         photo_id = str(record.get("id"))
         for field in ("title", "slug", "highres", "thumb", "collections"):
@@ -127,6 +140,54 @@ def validate(
             errors.append(f"artwork {photo_id}: highres.file has an unexpected path")
         if thumb.get("file") and not str(thumb["file"]).startswith("images/thumbs/"):
             errors.append(f"artwork {photo_id}: thumb.file has an unexpected path")
+
+        license_id = str(record.get("license") or "").strip()
+        license_name = str(record.get("license_name") or "").strip()
+        license_url = str(record.get("license_url") or "").strip()
+        flickr_url = str(record.get("flickr_url") or "").strip()
+        if not license_id:
+            errors.append(f"artwork {photo_id}: missing license")
+        if not license_name:
+            errors.append(f"artwork {photo_id}: missing license_name")
+        if not license_url:
+            errors.append(f"artwork {photo_id}: missing license_url")
+        elif not license_url.startswith(LICENSE_URL_PREFIX):
+            errors.append(
+                f"artwork {photo_id}: license_url must be a CC BY-NC URL, got {license_url!r}"
+            )
+        if license_name and license_name in KNOWN_LICENSES:
+            if license_url and license_url != KNOWN_LICENSES[license_name]:
+                errors.append(
+                    f"artwork {photo_id}: license_url {license_url!r} does not match "
+                    f"{license_name!r}"
+                )
+        elif license_name:
+            errors.append(
+                f"artwork {photo_id}: unrecognized license_name {license_name!r}"
+            )
+        if not flickr_url:
+            errors.append(f"artwork {photo_id}: missing flickr_url")
+        elif not flickr_url.startswith("https://www.flickr.com/"):
+            errors.append(
+                f"artwork {photo_id}: flickr_url is not a Flickr URL, got {flickr_url!r}"
+            )
+        elif photo_id and photo_id not in flickr_url:
+            errors.append(
+                f"artwork {photo_id}: flickr_url does not include the artwork id"
+            )
+        license_counts[(license_name, license_url)] += 1
+
+    license_summary = root / "LICENSE-IMAGES.md"
+    if license_summary.is_file():
+        documented: dict[tuple[str, str], int] = {}
+        for count, name, url in LICENSE_SUMMARY_LINE.findall(
+            license_summary.read_text(encoding="utf-8")
+        ):
+            documented[(name.strip(), url.strip())] = int(count)
+        if documented and dict(license_counts) != documented:
+            errors.append(
+                "LICENSE-IMAGES.md: license summary does not match artworks.json"
+            )
 
     images: dict = {}
     manifest_totals = {"highres_bytes": 0, "thumb_bytes": 0}
@@ -147,22 +208,25 @@ def validate(
         for photo_id, entry in images.items():
             if photo_id not in set(ids):
                 errors.append(f"image-manifest.json: unknown artwork {photo_id}")
-            highres_bytes = _check_image(
-                root,
-                {**entry, "file": entry.get("file")},
-                f"highres {photo_id}",
-                errors,
-                verify_hash=verify_hash,
-            )
-            manifest_totals["highres_bytes"] += highres_bytes
             thumb = entry.get("thumb") or {}
-            manifest_totals["thumb_bytes"] += _check_image(
-                root,
-                thumb,
-                f"thumb {photo_id}",
-                errors,
-                verify_hash=verify_hash,
-            )
+            if skip_image_checks:
+                manifest_totals["highres_bytes"] += int(entry.get("bytes") or 0)
+                manifest_totals["thumb_bytes"] += int(thumb.get("bytes") or 0)
+            else:
+                manifest_totals["highres_bytes"] += _check_image(
+                    root,
+                    {**entry, "file": entry.get("file")},
+                    f"highres {photo_id}",
+                    errors,
+                    verify_hash=verify_hash,
+                )
+                manifest_totals["thumb_bytes"] += _check_image(
+                    root,
+                    thumb,
+                    f"thumb {photo_id}",
+                    errors,
+                    verify_hash=verify_hash,
+                )
         if isinstance(manifest_payload.get("totals"), dict):
             for key, value in manifest_totals.items():
                 if manifest_payload["totals"].get(key) != value:
@@ -400,10 +464,21 @@ def main(argv: list[str] | None = None) -> int:
         "--allow-incomplete", action="store_true", help="Permit missing images for a partial preview"
     )
     parser.add_argument("--json", action="store_true", help="Emit machine-readable JSON")
+    parser.add_argument(
+        "--skip-image-checks",
+        action="store_true",
+        help=(
+            "Validate metadata, manifest, and generated payloads without probing the "
+            "image tree; use on sparse checkouts where images/ is not fetched"
+        ),
+    )
     args = parser.parse_args(argv)
 
     errors, summary = validate(
-        args.root.resolve(), verify_hash=args.hash, allow_incomplete=args.allow_incomplete
+        args.root.resolve(),
+        verify_hash=args.hash,
+        allow_incomplete=args.allow_incomplete,
+        skip_image_checks=args.skip_image_checks,
     )
     if args.json:
         print(json.dumps({**summary, "ok": not errors}, indent=2))

@@ -289,11 +289,20 @@ the archive data and figures but does not modify them.
 | --- | --- |
 | `make check` | Metadata identity/order, collections, manifest completeness, image dimensions/bytes/format, stats, site payload, analysis coverage. |
 | `python3 scripts/validate.py --hash` | The same checks plus every SHA-256 in the image manifest; slower. |
+| `python3 scripts/validate.py --skip-image-checks` | Metadata, manifest, license, and generated-payload checks without probing `images/`; used by the pull-request CI job on a sparse checkout. |
 | `python3 scripts/validate.py --json` | Machine-readable summary and error list for CI. |
 | `python3 scripts/validate.py --allow-incomplete` | Permits missing images for a deliberate partial preview; not for release. |
 | `python3 scripts/fetch_images.py --verify` | Re-hashes and re-probes existing files without downloading. |
 | `python3 scripts/sync_artworks.py --check` | Byte-stable metadata freshness against the current source. |
 | `python3 scripts/build_site.py --check` | Byte-stable viewer data and stats freshness. |
+| `python3 scripts/build_site.py --check --skip-image-checks` | The same byte comparison without probing the 3 GB image tree; used on pull requests. |
 | `make test` | Pipeline unit tests (standard library). |
 | `uv run --with numpy --with scikit-learn --with pillow python3 -m unittest tests.test_analysis -v` | Analysis-specific tests, including the optional dependencies. |
+| `uv run --with-requirements requirements-analysis.txt python3 -m unittest tests.test_build_manuscript_figures -v` | Manuscript figure input-validation tests, including matplotlib. |
 | `python3 scripts/build_pages.py --check-size` | Public artifact size budget without deploying. |
+
+Pull requests run `validate.py --skip-image-checks` and
+`build_site.py --check --skip-image-checks` in
+`.github/workflows/tests.yml`. `sync_artworks.py --check` fetches the upstream
+public export and therefore remains a post-merge/manual check; the Pages
+workflow still runs the full image-probing validator before deploying.

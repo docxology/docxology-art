@@ -191,6 +191,14 @@ public version `1.0.0` record. The manuscript's publication metadata and
 for the exact deposit. The expected public site is
 <https://docxology.github.io/docxology-art/>.
 
+The published v1.0.0 record also contains
+`docxology-art-v1.0.0-thumbnails.zip` (102,000,624 bytes; SHA-256
+`1021e61e5f48edd9bdb07780fb90448bf028cf4fbb1612ea5a5a567d0dcdc139`), a ZIP of
+the 943 local thumbnails. It is a supplemental artifact produced outside any
+committed script and is not recorded in `release/RELEASE_MANIFEST.json`; the
+manifest-backed release bundle and future releases exclude thumbnails. See
+[`PUBLISHING.md`](PUBLISHING.md).
+
 Suggested citation for the archive:
 
 > Friedman, D. A. (2026). *A Local-First Visual Archive of Pen-and-Ink Science

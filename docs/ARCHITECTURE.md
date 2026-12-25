@@ -254,7 +254,9 @@ DOI `10.5281/zenodo.25024930`, version `1.0.0`, and the CC BY-NC 4.0 license;
 `scripts/build_release_bundle.py` creates a manifest-backed zip without the
 high-resolution, thumbnail, or display image trees; `scripts/publish_zenodo.py`
 updates the metadata, uploads the files, and publishes only when explicitly
-asked. The reserved draft is deposit `25024930`; it is not yet published. See
+asked. Record `25024930` (version `1.0.0`) is published (2026-12-09); the
+concept and version DOIs both resolve. A future version draft stays reserved
+until its DOI resolves and its record is public. See
 [`PUBLISHING.md`](PUBLISHING.md).
 
 ## Consistency rules
