@@ -9,6 +9,40 @@ permissions:
   contents: read
 
 jobs:
+  archive-metadata:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out metadata, scripts, and tests
+        uses: actions/checkout@v4
+        with:
+          # The 3 GB images/ tree is intentionally omitted; `--skip-image-checks`
+          # validates the metadata, manifest, and generated payloads without it.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /tests/
+            /data/
+            /index.html
+            /style.css
+            /app.js
+            /map.js
+            /dashboard.js
+            /LICENSE
+            /LICENSE-IMAGES.md
+            /CITATION.cff
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate archive metadata and generated payloads
+        run: |
+          python3 scripts/validate.py --skip-image-checks
+          python3 scripts/build_site.py --check --skip-image-checks
+
   unit-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -49,5 +83,5 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@v5
 
-      - name: Run analysis unit tests
-        run: uv run --with numpy --with scikit-learn --with pillow python3 -m unittest tests.test_analysis -v
+      - name: Run analysis and figure unit tests
+        run: uv run --with numpy --with scikit-learn --with pillow --with matplotlib python3 -m unittest tests.test_analysis tests.test_build_manuscript_figures -v

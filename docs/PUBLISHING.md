@@ -48,6 +48,24 @@ not copied into Zenodo or the bundle.
 The GitHub release, Zenodo record, and bundle manifest must describe the same
 version, DOI pair, license, and commit.
 
+### Supplemental v1.0.0 thumbnail archive
+
+The published v1.0.0 Zenodo record (`25024930`) contains one file outside the
+manifest-backed bundle: `docxology-art-v1.0.0-thumbnails.zip` (102,000,624
+bytes; SHA-256
+`1021e61e5f48edd9bdb07780fb90448bf028cf4fbb1612ea5a5a567d0dcdc139`). It is a
+ZIP of the 943 local thumbnails under `images/thumbs/`, produced outside any
+committed script. It is not listed in `release/RELEASE_MANIFEST.json`, not
+covered by `archive.sha256`, and not part of the documented per-file manifest.
+Treat it as a supplemental artifact of that immutable record, not as part of
+the reproducible release contract.
+
+Future versions intentionally exclude the thumbnail archive from the manifest
+builder and the Zenodo `--upload` set. The release file set is the bundle ZIP,
+`RELEASE_MANIFEST.json`, and the combined PDF. If a future version should
+publish thumbnails, first extend `scripts/build_release_bundle.py` to build and
+hash the archive deterministically and record it in the manifest.
+
 ## Publication metadata
 
 The canonical metadata files are [`CITATION.cff`](../CITATION.cff),
@@ -238,8 +256,11 @@ touching a public API.
    This writes `release/docxology-art-v1.0.0.zip` and
    `release/RELEASE_MANIFEST.json`. The manifest records the commit, dirty
    state, file hashes, counts, DOI pair, license, and image-payload exclusion.
-   A dirty-tree warning is a release blocker: commit or revert those changes and
-   rebuild so the manifest describes the tagged commit.
+   The builder refuses to run on a dirty tree or without a resolved commit:
+   commit or revert those changes and rebuild so the manifest describes the
+   tagged commit. A local inspection bundle can be forced with
+   `--allow-dirty`, which records the true dirty state and sets
+   `archive.reproducible` to `false`.
 
 7. **Check metadata agreement.**
 
@@ -335,7 +356,10 @@ python3 scripts/publish_zenodo.py \
 ```
 
 Inspect the printed draft summary: title, version `1.0.0`, DOI pair, license,
-and the three file names/sizes. This is the historical pre-publication check.
+and the three file names/sizes. The published v1.0.0 record also contains the
+supplemental thumbnail archive described under "What a release contains"; it
+is outside the manifest-backed set and is not part of future `--upload` runs.
+This is the historical pre-publication check.
 Verify the files in the Zenodo UI and check their sizes/checksums against the
 local artifacts, then publish without re-uploading:
 
@@ -428,7 +452,8 @@ Check:
 - `version` is `1.0.0` and the title matches `CITATION.cff`;
 - the license is CC BY-NC 4.0;
 - the file list contains the bundle ZIP, manifest, and combined PDF with the
-  expected sizes and checksums;
+  expected sizes and checksums; the published v1.0.0 record additionally
+  carries the supplemental thumbnail archive described above;
 - the related identifiers include the repository and Pages URLs.
 
 Zenodo's record API reports a file checksum (MD5 for uploaded files in the

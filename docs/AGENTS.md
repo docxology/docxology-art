@@ -113,9 +113,10 @@ commit and dirty state; `dirty: false` is required.
 
 - **DOIs are fixed and real.** The concept DOI is
   `10.5281/zenodo.25024929`; the version DOI for `1.0.0` is
-  `10.5281/zenodo.25024930`; the reserved Zenodo draft id is `25024930`.
-  Never invent, fabricate, alter, or substitute a DOI. The draft is **reserved,
-  not yet published** until the DOI resolves and the record is public.
+  `10.5281/zenodo.25024930`; deposit id `25024930` is the published `1.0.0`
+  record (2026-12-09). Never invent, fabricate, alter, or substitute a DOI.
+  For future versions, a draft is **reserved, not yet published** until the
+  DOI resolves and the record is public.
 - The concept DOI is the citation identifier. The version DOI identifies the
   immutable `1.0.0` record. Do not use the version DOI as the concept DOI.
 - **Exact-commit release.** Tag the verified commit (`v1.0.0`), create the

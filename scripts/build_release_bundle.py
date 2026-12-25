@@ -482,6 +482,7 @@ def _build_manifest(
     total_bytes: int,
     manuscript_pdf: str,
     manuscript_html: str,
+    reproducible: bool = True,
 ) -> dict[str, Any]:
     stats = _read_json_if_exists(DATA_DIR / "stats.json")
     images = _read_json_if_exists(DATA_DIR / "image-manifest.json")
@@ -572,7 +573,7 @@ def _build_manifest(
             "uncompressed_bytes": total_bytes,
             "compressed_bytes": output.stat().st_size,
             "sha256": _sha256_file(output),
-            "reproducible": True,
+            "reproducible": reproducible,
         },
         "excluded": [
             ".git/",
@@ -636,6 +637,14 @@ def _parser() -> argparse.ArgumentParser:
             "defaults to SOURCE_DATE_EPOCH or the Git commit date"
         ),
     )
+    parser.add_argument(
+        "--allow-dirty",
+        action="store_true",
+        help=(
+            "build local inspection bundles from a dirty tree or without a known "
+            "commit; the manifest marks the archive reproducible: false"
+        ),
+    )
     return parser
 
 
@@ -643,6 +652,22 @@ def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
         _validate_publication()
+        git = _git_info()
+        if git.get("commit") is None and not args.allow_dirty:
+            raise BuildError(
+                "cannot determine the Git commit for the bundle; build from a Git "
+                "checkout or pass --allow-dirty for a non-reproducible local bundle"
+            )
+        if git.get("dirty") and not args.allow_dirty:
+            raise BuildError(
+                "the Git working tree is dirty; commit or revert changes so the "
+                "manifest describes the bundled commit, or pass --allow-dirty for "
+                "a non-reproducible local bundle"
+            )
+        reproducible = (
+            git.get("commit") is not None
+            and git.get("dirty") is False
+        )
         generated_at = _source_datetime(args.date)
 
         manuscript_pdf = REPO_ROOT / MANUSCRIPT_PDF_REL
@@ -675,7 +700,6 @@ def main(argv: list[str] | None = None) -> int:
         entries = _collect_entries()
         output = _resolve_path(args.output)
         manifest_path = _resolve_path(args.manifest)
-        git = _git_info()
         results = _write_zip(entries, output, _zip_date_time(generated_at))
         total_bytes = sum(item["bytes"] for item in results)
         manifest = _build_manifest(
@@ -687,6 +711,7 @@ def main(argv: list[str] | None = None) -> int:
             total_bytes=total_bytes,
             manuscript_pdf=_display_path(manuscript_pdf),
             manuscript_html=_display_path(manuscript_html),
+            reproducible=reproducible,
         )
         _write_manifest(manifest_path, manifest)
         print(
@@ -694,10 +719,10 @@ def main(argv: list[str] | None = None) -> int:
             f"({len(results)} files, {_format_bytes(total_bytes)})"
         )
         print(f"wrote {_display_path(manifest_path)}")
-        if git.get("dirty"):
+        if not reproducible:
             print(
-                "warning: the Git working tree is dirty; the manifest records "
-                "the HEAD commit, not uncommitted changes.",
+                "warning: built with --allow-dirty; the manifest marks the archive "
+                "reproducible: false.",
                 file=sys.stderr,
             )
         return 0

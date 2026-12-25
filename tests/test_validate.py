@@ -62,6 +62,55 @@ class ValidateTests(unittest.TestCase):
             json.dumps(payload), encoding="utf-8"
         )
 
+    def _licensed_record(self, photo_id: str) -> dict:
+        return {
+            "id": photo_id,
+            "title": f"Work {photo_id}",
+            "slug": f"work-{photo_id}",
+            "highres": {"url": "https://example.invalid/highres.jpg"},
+            "thumb": {"url": "https://example.invalid/thumb.jpg"},
+            "collections": [],
+            "license": "2",
+            "license_name": "CC BY-NC 2.0",
+            "license_url": "https://creativecommons.org/licenses/by-nc/2.0/",
+            "flickr_url": f"https://www.flickr.com/photos/docxology/{photo_id}",
+        }
+
+    def test_license_and_attribution_fields_are_required(self) -> None:
+        for field in ("license", "license_name", "license_url", "flickr_url"):
+            record = self._licensed_record("1")
+            del record[field]
+            payload = {"count": 1, "artworks": [record]}
+            (self.root / "data" / "artworks.json").write_text(
+                json.dumps(payload), encoding="utf-8"
+            )
+            errors, _ = archive_validate.validate(self.root)
+            self.assertIn(f"artwork 1: missing {field}", errors)
+
+    def test_invalid_license_url_and_flickr_url_are_rejected(self) -> None:
+        record = self._licensed_record("1")
+        record["license_url"] = "https://example.invalid/license"
+        record["flickr_url"] = "https://example.invalid/1"
+        payload = {"count": 1, "artworks": [record]}
+        (self.root / "data" / "artworks.json").write_text(
+            json.dumps(payload), encoding="utf-8"
+        )
+        errors, _ = archive_validate.validate(self.root)
+        self.assertTrue(any("license_url must be a CC BY-NC URL" in e for e in errors))
+        self.assertTrue(any("flickr_url is not a Flickr URL" in e for e in errors))
+
+    def test_license_summary_must_match_artworks(self) -> None:
+        payload = {"count": 1, "artworks": [self._licensed_record("1")]}
+        (self.root / "data" / "artworks.json").write_text(
+            json.dumps(payload), encoding="utf-8"
+        )
+        (self.root / "LICENSE-IMAGES.md").write_text(
+            "- 1 work: [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)\n",
+            encoding="utf-8",
+        )
+        errors, _ = archive_validate.validate(self.root)
+        self.assertIn("LICENSE-IMAGES.md: license summary does not match artworks.json", errors)
+
     def test_analysis_requires_documented_counts(self) -> None:
         self._write_artworks()
         self._write_analysis(self._analysis())

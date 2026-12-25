@@ -167,6 +167,11 @@ def _load_inputs() -> tuple[dict, dict, dict]:
         highres = record.get("highres")
         if not isinstance(highres, dict) or not highres.get("tier"):
             raise FigureDataError(f"artwork {record.get('id')} has no resolution tier")
+        if str(highres["tier"]) not in TIER_ORDER:
+            raise FigureDataError(
+                f"artwork {record.get('id')} has unexpected resolution tier "
+                f"{highres['tier']!r}"
+            )
 
     return analysis, artworks, stats
 
