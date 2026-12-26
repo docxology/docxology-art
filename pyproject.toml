@@ -8,3 +8,6 @@ license = { text = "CC-BY-NC-4.0" }
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "PyYAML>=6.0"]

@@ -1,0 +1,17 @@
+{
+  "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
+  "@type": "SoftwareSourceCode",
+  "name": "compliance-docxology-art",
+  "description": "A public, local-first archive of 943 pen-and-ink artworks by Daniel Ari Friedman (2009\u20132026), with enriched metadata, high-resolution renditions, and an on-device visual-analysis layer.",
+  "version": "1.0.0",
+  "license": "https://spdx.org/licenses/Apache-2.0",
+  "codeRepository": "https://github.com/docxology/compliance-docxology-art",
+  "author": [
+    {
+      "@type": "Person",
+      "givenName": "Daniel Ari",
+      "familyName": "Friedman"
+    }
+  ],
+  "dateCreated": "2026-12-26"
+}
