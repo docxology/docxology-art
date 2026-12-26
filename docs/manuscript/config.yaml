@@ -58,3 +58,14 @@ render:
     slides: false
     docx: false
     epub: false
+
+files:
+  - 00_abstract.md
+  - 01_introduction.md
+  - 02_data_and_archive.md
+  - 03_methods.md
+  - 04_results.md
+  - 05_reproducibility.md
+  - 06_limitations.md
+  - 07_conclusion.md
+  - 99_references.md
