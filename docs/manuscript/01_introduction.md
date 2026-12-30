@@ -35,7 +35,7 @@ The archive makes five contributions. First, it provides a versioned metadata
 schema and provenance chain for 943 works, including source identifiers,
 collection membership, license fields, dates, and the untouched Flickr size
 map. Second, it provides a complete local rendition set at the best available
-tier up to 4096 pixels, together with 640-pixel grid previews and a manifest of
+tier up to 4096 pixels, together with grid previews up to 640 pixels and a manifest of
 dimensions, byte counts, and SHA-256 digests. Third, it provides a reproducible
 on-device embedding analysis: 768-dimensional Vision FeaturePrint vectors,
 PCA and t-SNE projections, 12 k-means clusters, exact cosine neighbours, image

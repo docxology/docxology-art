@@ -1,11 +1,11 @@
-# Manuscript and publication configuration for docxology-art version 1.0.0.
+# Unreleased correction to the descriptor of the version 1.0.0 dataset.
 # Consumed by the docxology/template standalone manuscript pipeline.
 
 paper:
   title: "A Local-First Visual Archive of Pen-and-Ink Science Art: Metadata, High-Resolution Renditions, and On-Device Embedding Analysis"
-  subtitle: "A data descriptor for 943 works, 2009–2026"
-  version: "1.0.0"
-  date: "2026-12-09"
+  subtitle: "Unreleased correction to the descriptor of 943 works, 2009–2026"
+  version: "2026.12.30"
+  date: "2026-12-30"
 
 authors:
   - name: "Daniel Ari Friedman"
@@ -15,17 +15,15 @@ authors:
     corresponding: true
 
 publication:
-  release_status: "published"
-  intended_version: "1.0.0"
+  release_status: "unreleased"
+  intended_version: "2026.12.30"
+  last_published_version: "1.0.0"
   platform_version: "5.2.0"
-  doi: "10.5281/zenodo.25024929"
-  doi_status: "published 2026-12-09"
-  version_doi: "10.5281/zenodo.25024930"
-  version_record: "https://zenodo.org/records/25024930"
+  concept_doi: "10.5281/zenodo.25024929"
+  last_published_doi: "10.5281/zenodo.25024930"
+  doi_status: "10.5281/zenodo.25024929 (archive series)"
   github_repository: "docxology/docxology-art"
   repository_url: "https://github.com/docxology/docxology-art"
-  published_artifacts:
-    github_pages: "https://docxology.github.io/docxology-art/"
   journal: ""
   volume: ""
   pages: ""

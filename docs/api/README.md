@@ -25,6 +25,7 @@ This directory documents the public API surface of docxology-art.
 - `scripts/common.py`
 - `scripts/fetch_images.py`
 - `scripts/image_probe.py`
+- `scripts/manuscript_evidence.py` derives the date series and pixel thresholds from the local archive.
 - `scripts/publish_zenodo.py`
 - `scripts/render_manuscript.py`
 - `scripts/resolve_flickr_downloads.py`
@@ -32,5 +33,5 @@ This directory documents the public API surface of docxology-art.
 - `scripts/sync_artworks.py`
 - `scripts/validate.py`
 
-The repository overview in [`../../README.md`](../../README.md) and
+The repository overview in [the repository](https://github.com/docxology/docxology-art) and
 [`../README.md`](../README.md) provides usage context.

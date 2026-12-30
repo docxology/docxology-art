@@ -21,6 +21,7 @@ existing output directory without rebuilding it.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -51,6 +52,16 @@ SIZE_LIMIT_LABEL = "1 GB"
 RAW_CONTENT_BASE = "https://raw.githubusercontent.com/docxology/docxology-art/main"
 IMAGE_EXT = ".jpg"
 MANUSCRIPT_ROOT = "docs/manuscript/output"
+MANUSCRIPT_ASSETS = (
+    "manuscript/references.bib",
+    "manuscript/figures/figure_registry.json",
+    "manuscript/figures/embedding-map.png",
+    "manuscript/figures/resolution.png",
+    "manuscript/figures/timeline.png",
+)
+# Only the deposited v1.0.0 HTML needs this missing companion file.
+ARCHIVED_INDEX_SHA256 = "0fde2e8d4c4f62ffd0feb95f2c481f1ca923277c68bed320526b04e53685c986"
+ARCHIVED_BIB_SHA256 = "c4c9c9349c1abadc3c12e22c71013266c806b2855098510e1c0f7af8a7fd88de"
 ARTWORK_ID_RE = re.compile(r"^[A-Za-z0-9_-]+$")
 
 VIEWER_FILES = (
@@ -185,18 +196,36 @@ def _copy_manuscript(root: Path, output: Path) -> list[str]:
         keep.add(relative.as_posix())
         _copy_file(path, target_root / relative)
         copied.append((Path(MANUSCRIPT_ROOT) / relative).as_posix())
+    index = source_root / "web/index.html"
+    if (
+        "web/references.bib" not in keep
+        and index.is_file()
+        and hashlib.sha256(index.read_bytes()).hexdigest() == ARCHIVED_INDEX_SHA256
+    ):
+        bib = source_root.parent / "references.bib"
+        if not bib.is_file() or hashlib.sha256(bib.read_bytes()).hexdigest() != ARCHIVED_BIB_SHA256:
+            raise BuildError("The v1.0.0 HTML requires the matching archived bibliography")
+        _copy_file(bib, target_root / "web/references.bib")
+        keep.add("web/references.bib")
+        copied.append(f"{MANUSCRIPT_ROOT}/web/references.bib")
     _prune(target_root, keep)
     return copied
 
 
 def _copy_docs(root: Path, output: Path) -> int:
-    """Copy the modular Markdown documentation tree beside the viewer."""
+    """Copy Markdown documentation and its manuscript assets beside the viewer."""
     source_root = root / "docs"
     target_root = output / "docs"
     if not source_root.is_dir():
         return 0
     copied = 0
     keep: set[str] = set()
+    for relative_name in MANUSCRIPT_ASSETS:
+        path = source_root / relative_name
+        if path.is_file():
+            _copy_file(path, target_root / relative_name)
+            keep.add(relative_name)
+            copied += 1
     for path in sorted(source_root.rglob("*.md")):
         relative = path.relative_to(source_root)
         keep.add(relative.as_posix())

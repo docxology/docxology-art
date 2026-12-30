@@ -6,10 +6,10 @@ The version 1.0.0 manifest reports `complete: true`, 943 high-resolution
 images, 943 thumbnails, and no failures. The high-resolution tree occupies
 3,043,445,671 bytes (3.04 GB), the thumbnails 102,670,149 bytes (103 MB), and
 every image record carries probed dimensions and a SHA-256 digest. The
-resolution tiers in [@tbl:tiers] show a clear concentration: 867 works (91.9%)
-are archived at X-Large 4K, 920 (97.6%) are at least 2048 pixels on the long
-edge, and 940 (99.7%) are at least 1024 pixels. Only three works fall back to
-the 640-pixel Medium rendition.
+largest tier in [@tbl:tiers], X-Large 4K, contains 867 works (91.9%).
+The measured dimensions answer a different question. Across all tiers,
+909 files (96.4%) have a long edge of at least 2048 pixels and 933
+(98.9%) reach at least 1024 pixels. Three works use Medium 640.
 
 This distribution is a property of what Flickr generated and still served, not
 a curatorial preference for higher-resolution works. A work's tier can change
@@ -19,19 +19,16 @@ change is visible in review.
 
 ## Temporal profile
 
-[@fig:timeline] shows the upload-year profile. The archive grows slowly in its
-first years, accelerates through 2014–2017, and peaks at 186 works in 2017.
-The cumulative curve reaches 617 works by 2018, 775 by 2019, and 943 by 2026.
-The zero-height years 2011, 2024, and 2025 are part of the record, not missing
-values: the export contains no work with those upload years. The 2026 point is
-a single work uploaded on 21 June 2026.
+[@fig:timeline] groups the records by year taken. The series peaks
+at 186 records in 2017. The cumulative count reaches 617 by 2018, 775
+by 2019 and 943 by 2026. No record has a date taken in 2011, 2024 or
+2025. The only record from 2026 has a date taken of 21 June.
 
-Because these dates come from Flickr's upload metadata, they measure when a
-work entered the photostream, not when it was drawn. The archive preserves the
-distinction by naming the field `date_upload` alongside `date`. Any
-chronological argument about the artist's development should use the dates
-with that caveat, and should check individual records where the two fields
-differ.
+The figure's title, “Archive growth”, refers to the cumulative series
+by date taken. For a history of additions to the photostream, use the
+separate upload timestamps. Both series reach the same cumulative totals
+by the end of 2018, 2019 and 2026. A gap in either series only describes
+the export and says nothing about the artist's activity that year.
 
 ## Embedding structure
 

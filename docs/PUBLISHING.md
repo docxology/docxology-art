@@ -1,5 +1,9 @@
 # Publishing
 
+> This procedure documents the published version 1.0.0. The development
+> correction has no reserved deposit. Keep publication and bundle creation
+> on hold for the draft. See the [version guide](guides/versioning-and-releases.md).
+
 This is the release runbook for `docxology-art`: how the archive is frozen,
 packaged, deposited in Zenodo, released on GitHub, deployed to GitHub Pages,
 and verified. The data contract is in [`SCHEMA.md`](SCHEMA.md); the analysis
@@ -34,9 +38,9 @@ A release freezes one Git commit and publishes five related artifacts:
 | --- | --- | --- |
 | Source and generated data | Git commit | GitHub `main` and the release tag |
 | Manuscript PDF and HTML | manuscript render | `docs/manuscript/output/pdf/docxology-art_combined.pdf`, `docs/manuscript/output/web/index.html` |
-| Reproducible bundle and manifest | [`scripts/build_release_bundle.py`](../scripts/build_release_bundle.py) | `release/docxology-art-v1.0.0.zip`, `release/RELEASE_MANIFEST.json` |
-| Public web artifact | [`scripts/build_pages.py`](../scripts/build_pages.py) and [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) | `_site/`, deployed to the Pages URL |
-| Zenodo record | [`scripts/publish_zenodo.py`](../scripts/publish_zenodo.py) | Deposit `25024930` → published record `25024930` |
+| Reproducible bundle and manifest | [`scripts/build_release_bundle.py`](https://github.com/docxology/docxology-art/blob/ca8dfad7bb1eb91d0d2255c4dfbea9d2fc2bf543/scripts/build_release_bundle.py) | `release/docxology-art-v1.0.0.zip`, `release/RELEASE_MANIFEST.json` |
+| Public web artifact | [`scripts/build_pages.py`](https://github.com/docxology/docxology-art/blob/ca8dfad7bb1eb91d0d2255c4dfbea9d2fc2bf543/scripts/build_pages.py) and [`.github/workflows/pages.yml`](https://github.com/docxology/docxology-art/blob/ca8dfad7bb1eb91d0d2255c4dfbea9d2fc2bf543/.github/workflows/pages.yml) | `_site/`, deployed to the Pages URL |
+| Zenodo record | [`scripts/publish_zenodo.py`](https://github.com/docxology/docxology-art/blob/ca8dfad7bb1eb91d0d2255c4dfbea9d2fc2bf543/scripts/publish_zenodo.py) | Deposit `25024930` → published record `25024930` |
 
 The release bundle is a manifest-backed ZIP of the public source, data,
 documentation, viewer, scripts, tests, and rendered manuscript artifacts. It
@@ -69,7 +73,7 @@ hash the archive deterministically and record it in the manifest.
 ## Publication metadata
 
 The canonical metadata files are [`CITATION.cff`](../CITATION.cff),
-[`.zenodo.json`](../.zenodo.json), and `docs/manuscript/config.yaml`. Keep them
+[`.zenodo.json`](https://github.com/docxology/docxology-art/blob/509cc3cd255efbae22ea573c4cb4e2bbb7456a12/.zenodo.json), and `docs/manuscript/config.yaml`. Keep them
 consistent with each other and with the release manifest. The manuscript
 configuration also carries the renderer's format toggles and the same DOI pair.
 
@@ -123,7 +127,7 @@ that file is local scratch and is not part of the release.
 
 The citable artifact bundle is
 `release/docxology-art-v1.0.0.zip`, built by
-[`scripts/build_release_bundle.py`](../scripts/build_release_bundle.py) with
+[`scripts/build_release_bundle.py`](https://github.com/docxology/docxology-art/blob/ca8dfad7bb1eb91d0d2255c4dfbea9d2fc2bf543/scripts/build_release_bundle.py) with
 its manifest `release/RELEASE_MANIFEST.json`. It contains the public source,
 `data/`, documentation, viewer, Python/Swift scripts, tests, and the rendered
 manuscript PDF/HTML. It excludes `images/highres/`, `images/thumbs/`,

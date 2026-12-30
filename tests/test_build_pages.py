@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import io
 import json
 import sys
@@ -42,6 +43,32 @@ def _payload() -> dict:
 
 
 class BuildPagesTests(unittest.TestCase):
+    def test_archived_html_receives_only_matching_bibliography(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            site = root / "site"
+            source = root / "docs/manuscript"
+            web = source / "output/web"
+            web.mkdir(parents=True)
+            (web / "index.html").write_bytes(b"published")
+            (source / "references.bib").write_bytes(b"original")
+            with mock.patch.object(
+                build_pages, "ARCHIVED_INDEX_SHA256", hashlib.sha256(b"published").hexdigest()
+            ), mock.patch.object(
+                build_pages, "ARCHIVED_BIB_SHA256", hashlib.sha256(b"original").hexdigest()
+            ):
+                self.assertEqual(build_pages._copy_docs(root, site), 1)
+                build_pages._copy_manuscript(root, site)
+                staged = site / "docs/manuscript/output/web/references.bib"
+                self.assertEqual(staged.read_bytes(), b"original")
+                self.assertFalse((web / "references.bib").exists())
+                (source / "references.bib").write_bytes(b"changed")
+                with self.assertRaises(build_pages.BuildError):
+                    build_pages._copy_manuscript(root, site)
+                (web / "references.bib").write_bytes(b"native")
+                build_pages._copy_manuscript(root, site)
+                self.assertEqual(staged.read_bytes(), b"native")
+
     def test_public_preview_payload_rewrites_highres_and_sets_fullres(self) -> None:
         payload = _payload()
         ids = build_pages._public_preview_payload(payload)

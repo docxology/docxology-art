@@ -25,7 +25,8 @@ require a new sampling frame and new license review. A preservation repository
 with replicated storage and format migration would address the long-term
 fixity gap that a GitHub repository and a manifest cannot close.
 
-Version 1.0.0 is published at
+This correction remains a draft. The dataset described here is the
+published version 1.0.0 at
 `https://github.com/docxology/docxology-art`, with the browser edition at
 `https://docxology.github.io/docxology-art/`. The Zenodo record carries the
 concept DOI `10.5281/zenodo.25024929` and the version DOI

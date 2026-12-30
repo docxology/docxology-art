@@ -11,16 +11,16 @@
       }
     },
     {
-      "caption": "Works per upload year, 2009–2026. Bars show annual counts from the 943 records in data/artworks.js; the red line is the cumulative total, which reaches 943 in 2026. The peak is 186 works in 2017. Zero-height years are years without an upload in this export, not missing data. Upload dates are not creation dates. Source: data/artworks.js and data/stats.json.",
+      "caption": "Records by Flickr date taken, 2009–2026. Bars show annual counts for 943 photos. The red line shows the cumulative count. The peak is 186 in 2017. A zero bar means no records in this export for that year. Source data come from data/artworks.js and data/stats.json.",
       "filename": "timeline.png",
-      "generated_by": "scripts/build_manuscript_figures.py (data/artworks.js and data/stats.json: year counts)",
+      "generated_by": "scripts/build_manuscript_figures.py (year field in data/artworks.js, range in data/stats.json)",
       "label": "fig:timeline",
       "metadata": {
-        "alt_text": "Bar chart of works per upload year from 2009 to 2026 with a cumulative line. Counts are 26, 3, 0, 25, 4, 50, 75, 103, 186, 145, 158, 121, 24, 19, 3, 0, 0, and 1; the cumulative line rises to 943. The peak year is 2017 with 186 works."
+        "alt_text": "Bar chart of records by year taken from 2009 to 2026 with a cumulative line. Counts are 26, 3, 0, 25, 4, 50, 75, 103, 186, 145, 158, 121, 24, 19, 3, 0, 0, and 1. The cumulative line rises to 943. The peak year is 2017 with 186 works."
       }
     },
     {
-      "caption": "High-resolution rendition tier for the 943 archived works, ordered from largest to smallest. Counts are the tier values recorded in data/image-manifest.json and reproduced in the viewer bundle data/artworks.js: 867 X-Large 4K, 20 X-Large 3K, 33 Large 2048, nine Large 1600, 11 Large, and three Medium 640. Bars are annotated with counts and shares; the 4K tier accounts for 91.9% of works, and 920 works (97.6%) are at least 2048 pixels on the long edge.",
+      "caption": "Flickr rendition tiers for 943 files. The 867 works in X-Large 4K account for 91.9% of the archive. The bars group files by tier name. To measure their actual long edges, use the width and height fields in data/image-manifest.json.",
       "filename": "resolution.png",
       "generated_by": "scripts/build_manuscript_figures.py (data/artworks.js: highres tier counts)",
       "label": "fig:resolution",

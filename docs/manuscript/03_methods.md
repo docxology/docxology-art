@@ -25,7 +25,8 @@ The rendition policy takes the largest available generated size up to 4096
 pixels on the long edge: X-Large 4K, X-Large 3K, Large 2048, Large 1600,
 Large, then the original-size fallback. No image is upscaled, and the manifest
 records the tier actually served; three works resolve to Medium 640.
-Thumbnails are 640-pixel grid previews; `fetch_images.py --thumb-mode local`
+Thumbnails measure up to 640 pixels on the long edge. The command
+`fetch_images.py --thumb-mode local`
 creates them from the high-resolution file with `sips`, and six works instead
 use Flickr's Medium 640 rendition. The manifest's probed dimensions are
 authoritative, not the advisory values on the size page.

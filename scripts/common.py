@@ -136,7 +136,7 @@ def write_json(path: str | Path, payload: object, *, pretty: bool = True) -> Non
     write_text(path, text)
 
 
-def sha256_file(path: str | Path, chunk_size: int = 1 << 20) -> str:
+def sha256_file(path: str | Path, chunk_size: int = 1_048_576) -> str:
     digest = hashlib.sha256()
     with Path(path).open("rb") as handle:
         for chunk in iter(lambda: handle.read(chunk_size), b""):
