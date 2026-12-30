@@ -54,10 +54,10 @@ empty failure list.
 The resulting distribution is uneven because it follows Flickr's available
 renditions [@fig:resolution]. In total, 867 works are archived at X-Large 4K,
 20 at X-Large 3K, 33 at Large 2048, nine at Large 1600, 11 at Large, and three
-at Medium 640. The 640-pixel works are retained rather than upscaled: the
-manifest records the tier actually served, which is Flickr's Medium rendition
-for these three files. In total, 940 of the 943 renditions have a long edge of
-at least 1024 pixels. The high-resolution tree occupies 3,043,445,671 bytes
+at Medium 640. These labels describe the rendition Flickr served. A file
+can be smaller than its nominal tier. Taking the larger of the two measured
+dimensions in each manifest entry gives 933 files with a long edge of at
+least 1024 pixels. The high-resolution tree occupies 3,043,445,671 bytes
 (3.04 GB), and the thumbnails occupy 102,670,149 bytes (103 MB). Thumbnails
 are generated locally from the high-resolution file for 937 works and taken
 from Flickr's Medium 640 rendition for six.
@@ -68,11 +68,12 @@ rectangle, not the composition.
 
 ## Temporal coverage
 
-Upload years span 2009–2026 with substantial gaps [@fig:timeline]. The record
-peaks at 186 works in 2017, followed by 145 in 2018 and 158 in 2019. No works
-carry 2011, 2024, or 2025 upload dates, and 2026 contains one work. These are
-upload dates, not creation dates. A drawing made earlier can appear later in
-the photostream, and a year with no uploads is not a year without work.
+Each record in this export has a date taken. Its year supplies the
+`year` field used in [@fig:timeline]. The series spans 2009–2026 and
+peaks at 186 records in 2017, followed by 145 in 2018 and 158 in 2019.
+The upload year differs for 11 records. Grouping by `date_upload`
+instead gives 187 uploads in 2017. Neither field establishes the date
+when the artist made the drawing.
 
 ## Duplicate review
 
@@ -98,14 +99,14 @@ verify the release.
 | `data/stats.json` | Descriptive statistics and viewer distributions | 943 works |
 | `data/artworks.js` | Viewer data bundle | 943 works |
 | `images/highres/` | Archived high-resolution renditions | 943 JPEG files |
-| `images/thumbs/` | 640-pixel grid previews | 943 JPEG files |
+| `images/thumbs/` | Grid previews up to 640 pixels | 943 JPEG files |
 
 : File inventory for version 1.0.0. `data/artworks.json` is the master record set; the other JSON and JavaScript files are derived, and the two image trees hold the local renditions. {#tbl:inventory}
 
 The resolution tiers are repeated as a compact table for readers who need the
 counts without reading the figure [@tbl:tiers].
 
-| Rendition tier | Long edge (pixels) | Works |
+| Rendition tier | Nominal long edge (pixels) | Works |
 |---|---:|---:|
 | X-Large 4K | 4096 | 867 |
 | X-Large 3K | 3072 | 20 |
@@ -117,6 +118,6 @@ counts without reading the figure [@tbl:tiers].
 
 : High-resolution rendition tiers recorded in `data/image-manifest.json`, ordered from largest to smallest. The long-edge values are the nominal tier labels; the manifest's probed dimensions are authoritative for each file. {#tbl:tiers}
 
-![High-resolution rendition tier for the 943 archived works, ordered from largest to smallest. Counts are the tier values recorded in `data/image-manifest.json`: 867 X-Large 4K, 20 X-Large 3K, 33 Large 2048, nine Large 1600, 11 Large, and three Medium 640. The rendered figure labels each bar with its count and share; the 4K tier accounts for 91.9% of works, and 920 works (97.6%) are at least 2048 pixels on the long edge.](figures/resolution.png){#fig:resolution width=78% fig-alt="Horizontal bar chart of the six archived rendition tiers. X-Large 4K has 867 works, X-Large 3K has 20, Large 2048 has 33, Large 1600 has 9, Large has 11, and Medium 640 has 3. Each bar is labelled with its count and percentage; the 4K bar dominates the chart."}
+![Flickr rendition tiers for 943 files. The 867 works in X-Large 4K account for 91.9% of the archive. The bars group files by tier name. To measure their actual long edges, use the width and height fields in data/image-manifest.json.](figures/resolution.png){#fig:resolution width=78% fig-alt="Horizontal bar chart of the six archived rendition tiers. X-Large 4K has 867 works, X-Large 3K has 20, Large 2048 has 33, Large 1600 has 9, Large has 11, and Medium 640 has 3. Each bar is labelled with its count and percentage; the 4K bar dominates the chart."}
 
-![Works per upload year, 2009–2026. Bars show annual counts from the 943 records; the red line is the cumulative total, which reaches 943 in 2026. The peak is 186 works in 2017. Zero-height years are years without an upload in this export, not missing data. Upload dates are not creation dates.](figures/timeline.png){#fig:timeline width=82% fig-alt="Bar chart of works per upload year from 2009 to 2026 with a cumulative line. Counts are 26, 3, 0, 25, 4, 50, 75, 103, 186, 145, 158, 121, 24, 19, 3, 0, 0, and 1; the cumulative line rises to 943. The peak year is 2017 with 186 works."}
+![Records by Flickr date taken, 2009–2026. Bars show annual counts for 943 photos. The red line shows the cumulative count. The peak is 186 in 2017. A zero bar means no records in this export for that year. Source data come from data/artworks.js and data/stats.json.](figures/timeline.png){#fig:timeline width=82% fig-alt="Bar chart of records by year taken from 2009 to 2026 with a cumulative line. Counts are 26, 3, 0, 25, 4, 50, 75, 103, 186, 145, 158, 121, 24, 19, 3, 0, 0, and 1. The cumulative line rises to 943. The peak year is 2017 with 186 works."}

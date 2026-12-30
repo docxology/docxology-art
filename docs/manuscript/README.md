@@ -1,13 +1,14 @@
 # docxology-art manuscript source
 
-This directory contains the authored manuscript for `docxology-art` version
-1.0.0, dated 2026-12-09. The manuscript describes the 943-work local-first
-archive, its metadata, its high-resolution renditions, and its on-device
-embedding analysis.
+These sources are an **unreleased correction** to the descriptor of the
+943-work archive. The correction separates measured image dimensions from
+Flickr rendition tiers and dates taken from upload dates.
 
-The manuscript is **published** (2026-12-09). The concept DOI is
-`10.5281/zenodo.25024929`; the version DOI is `10.5281/zenodo.25024930`, and
-the published version record is `https://zenodo.org/records/25024930`.
+The [published dataset](https://zenodo.org/records/25024930) is version
+1.0.0, dated 2026-12-09. Its concept DOI is `10.5281/zenodo.25024929`.
+The version DOI `10.5281/zenodo.25024930` identifies the original deposit.
+The correction has no new DOI. The retained PDF and HTML below still
+describe the original edition.
 
 ## Source order
 
@@ -55,9 +56,14 @@ intermediate file whose digest appears in the published render provenance.
 The manuscript uses the docxology/template standalone manuscript contract at
 template commit `f7cf79d74f8e460681f8b9f610f0a1833b0cdf65` (version 5.2.0).
 Run these commands from the root of a clean source checkout, not from the
-template checkout:
+template checkout. Use a disposable checkout. Run the navigation tests
+before excluding historical outputs. The isolated render excludes the
+archived reports from the evidence scan, while the complete Git tree
+retains every published artifact.
 
 ```bash
+git sparse-checkout set --no-cone '/*' '!/docs/manuscript/output/'
+python3 scripts/manuscript_evidence.py
 source_checkout="$(pwd -P)"
 project_name="${source_checkout##*/}"
 project="working/$project_name"
@@ -77,8 +83,15 @@ mkdir -p projects/working
 ln -s "$source_checkout" "projects/$project"
 
 ENABLE_HTML=1 uv run --no-sync python scripts/pipeline/stage_03_render.py --project "$project"
+cp "$source_checkout/docs/manuscript/references.bib" "$source_checkout/output/web/"
 ENABLE_HTML=1 uv run --no-sync python scripts/pipeline/stage_04_validate.py --project "$project"
 ```
+
+The measurement script derives `output/data/archive-measurements.json`
+from the archived metadata, image dimensions, retained analysis and its
+source settings. It does not regenerate embeddings. Both the combined HTML
+and the references chapter link to the bibliography beside the HTML files.
+Use a complete checkout for release checks.
 
 The configuration enables PDF and HTML and disables slides, DOCX, and EPUB.
 The renderer writes the combined PDF and reports under the source checkout's
@@ -92,7 +105,7 @@ or Vision embedding run when the figure inputs are unchanged. Use the complete
 image tree for the archive and release checks in the
 [publication guide](../PUBLISHING.md#preflight).
 
-## Retained render outputs
+## Retained render outputs for version 1.0.0
 
 - Read the [combined PDF](output/pdf/docxology-art_combined.pdf) or
   [HTML edition](output/web/index.html).

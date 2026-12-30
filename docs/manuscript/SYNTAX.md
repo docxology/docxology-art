@@ -36,7 +36,7 @@ Reference the label in prose with `[@fig:embedding]`, not a raw figure number.
 | Label | Markdown path | Registry filename | Role |
 |---|---|---|---|
 | `fig:embedding` | `figures/embedding-map.png` | `embedding-map.png` | t-SNE map coloured by 12 clusters |
-| `fig:timeline` | `figures/timeline.png` | `timeline.png` | Works per upload year with cumulative curve |
+| `fig:timeline` | `figures/timeline.png` | `timeline.png` | Records by year taken with cumulative curve |
 | `fig:resolution` | `figures/resolution.png` | `resolution.png` | Rendition tiers and counts |
 
 [`figures/figure_registry.json`](figures/figure_registry.json) is the

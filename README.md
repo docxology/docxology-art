@@ -9,6 +9,9 @@ an on-device visual-analysis layer.**
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-docxology--art-2f6f4e)](https://docxology.github.io/docxology-art/)
 [![License: CC BY-NC 4.0](https://img.shields.io/badge/license-CC%20BY--NC%204.0-lightgrey)](LICENSE)
 
+> Development version **2026.12.30** is an unreleased correction. The
+> published files below belong to the earlier deposit.
+>
 > **Release 1.0.0 (2026-12-09).** Version 1.0.0 is published on Zenodo as
 > record `25024930`. The concept DOI is `10.5281/zenodo.25024929`; the version
 > DOI is `10.5281/zenodo.25024930`. Both identifiers resolve to the public
@@ -28,7 +31,7 @@ Daniel Ari Friedman · Active Inference Institute · version 1.0.0 · 2026-12-09
 
 - [Manuscript PDF](docs/manuscript/output/pdf/docxology-art_combined.pdf)
 - [Manuscript HTML](docs/manuscript/output/web/index.html)
-- [Manuscript source and build notes](docs/manuscript/README.md)
+- [Unreleased manuscript correction and build notes](docs/manuscript/README.md)
 
 | Identifier | DOI | Status |
 | --- | --- | --- |

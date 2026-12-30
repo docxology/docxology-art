@@ -1,9 +1,13 @@
 # Abstract {#sec:abstract}
 
-This data descriptor documents `docxology-art`, a local-first visual archive
-of 943 pen-and-ink science artworks made by Daniel Ari Friedman between 2009
-and 2026. The version 1.0.0 archive contains the complete metadata record set,
-943 archived image renditions, 943 640-pixel thumbnails, six curated
+**Unreleased correction.** This draft clarifies the image measurements and
+dates in the published descriptor. The archived files are unchanged.
+Cite the archive series using DOI `10.5281/zenodo.25024929`.
+
+The local-first `docxology-art` collection covers 943 pen-and-ink science
+artworks by Daniel Ari Friedman with Flickr records spanning 2009–2026.
+The version 1.0.0 archive contains the complete metadata record set,
+943 archived image renditions, 943 thumbnails up to 640 pixels, six curated
 collections, 2,090 distinct tags, and a dependency-free browser viewer that
 runs from local files. The high-resolution tree occupies 3.04 GB and the
 thumbnails 103 MB. Rendition quality is uneven because it follows the sizes

@@ -16,7 +16,7 @@ stages, each owning one file set:
 | Figures | `scripts/build_manuscript_figures.py` | `docs/manuscript/figures/*.png` |
 | Manuscript rendering | `docs/manuscript/` sources with Pandoc + XeLaTeX (see `docs/manuscript/README.md`) | `docs/manuscript/output/pdf/docxology-art_combined.pdf`, `docs/manuscript/output/web/index.html` |
 | Public pages | `scripts/build_pages.py` | `_site/` including `_site/images/display/*.jpg`, `_site/data/artworks.js` |
-| Release bundle | `scripts/build_release_bundle.py` | `release/docxology-art-v1.0.0.zip`, `release/RELEASE_MANIFEST.json` |
+| Release bundle | `scripts/build_release_bundle.py` | Local ZIP and `RELEASE_MANIFEST.json` in the ignored release directory |
 | Zenodo deposit | `scripts/publish_zenodo.py` | Zenodo draft/record (external; no repository output) |
 
 `scripts/validate.py` reads every output and fails on any missing, duplicate,
@@ -390,7 +390,40 @@ window.DOCXOLOGY_ART = {
 referenced file does not exist (override with `--allow-missing` only for
 partial previews; never commit a site built that way).
 
-## Publication and release artifacts
+## Development metadata and manuscript evidence
+
+The top-level `CITATION.cff` describes the development sources. Its version
+is the planned calendar version from `pyproject.toml`. The development
+record has no release date or DOI. The nested `preferred-citation` holds
+the published dataset's title, authors, version, date, concept DOI and
+version identifier. The top-level `.zenodo.json` is draft metadata for
+the same planned version. Its description identifies the earlier deposit
+and its `isVersionOf` relation points to the concept DOI. It carries no
+new deposit identifier.
+
+Running `python3 scripts/manuscript_evidence.py` writes
+`output/data/archive-measurements.json` atomically. This file contains
+
+- `archive`, with independent counts by Flickr tier and measured long edge,
+  decimal storage totals, thumbnail dimensions and thumbnail sources.
+- `chronology`, with separate annual and cumulative counts by date taken
+  and upload date, a count of differing years and the latest upload date.
+- `orientations`, `licenses`, `distinct_tags`, `collections` and
+  `memberships`, derived from the exported statistics and collections.
+- `analysis`, with retained model and projection metadata, cluster sizes,
+  neighbor counts, duplicate groups, method settings and the analysis
+  script's SHA-256 digest.
+
+The Pages build packages the manuscript's bibliography, authored figure
+registry and three plots alongside the source Markdown. It supplies the
+original bibliography for the retained HTML when the tagged index and
+bibliography match their recorded SHA-256 digests. This step writes only
+to the generated Pages directory.
+
+## Publication and release artifacts for the v1.0.0 tag
+
+The following examples document the published edition. See the
+[version guide](guides/versioning-and-releases.md) for the original files.
 
 The publication metadata and release artifacts are not part of the archive
 pipeline, but they are versioned contracts: the release bundle builder and

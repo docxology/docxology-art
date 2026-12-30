@@ -195,8 +195,9 @@ The published v1.0.0 record also contains
 `docxology-art-v1.0.0-thumbnails.zip` (102,000,624 bytes; SHA-256
 `1021e61e5f48edd9bdb07780fb90448bf028cf4fbb1612ea5a5a567d0dcdc139`), a ZIP of
 the 943 local thumbnails. It is a supplemental artifact produced outside any
-committed script and is not recorded in `release/RELEASE_MANIFEST.json`; the
-manifest-backed release bundle and future releases exclude thumbnails. See
+committed script. The release builder generates a local manifest called
+`RELEASE_MANIFEST.json` in the ignored release directory. That manifest
+excludes the supplemental archive. Future release bundles exclude thumbnails. See
 [`PUBLISHING.md`](PUBLISHING.md).
 
 Suggested citation for the archive:

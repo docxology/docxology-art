@@ -1,0 +1,60 @@
+# Manuscript and publication configuration for docxology-art version 1.0.0.
+# Consumed by the docxology/template standalone manuscript pipeline.
+
+paper:
+  title: "A Local-First Visual Archive of Pen-and-Ink Science Art: Metadata, High-Resolution Renditions, and On-Device Embedding Analysis"
+  subtitle: "A data descriptor for 943 works, 2009–2026"
+  version: "1.0.0"
+  date: "2026-12-09"
+
+authors:
+  - name: "Daniel Ari Friedman"
+    orcid: "0000-0001-6232-9096"
+    email: "daniel@activeinference.institute"
+    affiliation: "Active Inference Institute"
+    corresponding: true
+
+publication:
+  release_status: "published"
+  intended_version: "1.0.0"
+  platform_version: "5.2.0"
+  doi: "10.5281/zenodo.25024929"
+  doi_status: "published 2026-12-09"
+  version_doi: "10.5281/zenodo.25024930"
+  version_record: "https://zenodo.org/records/25024930"
+  github_repository: "docxology/docxology-art"
+  repository_url: "https://github.com/docxology/docxology-art"
+  published_artifacts:
+    github_pages: "https://docxology.github.io/docxology-art/"
+  journal: ""
+  volume: ""
+  pages: ""
+  year: "2026"
+  license: "CC-BY-NC-4.0"
+
+keywords:
+  - "pen-and-ink drawing"
+  - "science art"
+  - "data descriptor"
+  - "local-first archive"
+  - "image embeddings"
+  - "Apple Vision FeaturePrint"
+  - "t-SNE"
+  - "k-means"
+
+metadata:
+  license: "CC-BY-NC-4.0"
+  language: "en"
+
+manuscript_dir: "docs/manuscript"
+
+render:
+  engine: "pandoc"
+  number_sections: true
+  toc: true
+  formats:
+    pdf: true
+    html: true
+    slides: false
+    docx: false
+    epub: false

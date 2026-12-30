@@ -1,0 +1,45 @@
+cff-version: 1.2.0
+message: "If you use this archive, its metadata, its derived visual analysis, or its viewer, please cite it as below."
+title: "A Local-First Visual Archive of Pen-and-Ink Science Art: Metadata, High-Resolution Renditions, and On-Device Embedding Analysis"
+abstract: >-
+  docxology-art is a public, local-first archive of 943 pen-and-ink artworks
+  created by Daniel Ari Friedman between 2009 and 2026. The release provides
+  enriched Flickr metadata, six curated collections, 2,090 tags, high-resolution
+  image renditions, local thumbnails, and a dependency-free HTML/CSS/JavaScript
+  viewer. It also documents an optional on-device visual-analysis layer built
+  from Apple Vision FeaturePrint revision 2 vectors: 768-dimensional unit
+  embeddings, PCA and t-SNE projections, 12 k-means clusters, cosine
+  nearest-neighbour lists, and image metrics. The accompanying data descriptor
+  explains the archive, its provenance, and its limitations.
+authors:
+  - given-names: "Daniel Ari"
+    family-names: "Friedman"
+    affiliation: "Active Inference Institute"
+    orcid: "https://orcid.org/0000-0001-6232-9096"
+type: dataset
+repository-code: "https://github.com/docxology/docxology-art"
+url: "https://docxology.github.io/docxology-art/"
+license: "CC-BY-NC-4.0"
+version: "1.0.0"
+date-released: "2026-12-09"
+doi: "10.5281/zenodo.25024929"
+keywords:
+  - "pen-and-ink art"
+  - "science art"
+  - "visual archive"
+  - "data descriptor"
+  - "Apple Vision FeaturePrint"
+  - "image embeddings"
+  - "t-SNE"
+  - "k-means clustering"
+  - "reproducible research"
+  - "digital humanities"
+  - "FAIR data"
+  - "active inference"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25024929"
+    description: "Concept DOI: stable citation for all versions of the archive."
+  - type: doi
+    value: "10.5281/zenodo.25024930"
+    description: "Version DOI for the v1.0.0 deposit (Zenodo record 25024930)."
