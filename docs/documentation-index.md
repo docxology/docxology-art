@@ -39,10 +39,7 @@ A public, local-first archive of 943 pen-and-ink artworks (2009-2026) with enric
 | [`manuscript/00_abstract.md`](manuscript/00_abstract.md) | repository documentation |
 | [`manuscript/01_introduction.md`](manuscript/01_introduction.md) | repository documentation |
 | [`manuscript/02_data_and_archive.md`](manuscript/02_data_and_archive.md) | repository documentation |
-| [`manuscript/02_methods.md`](manuscript/02_methods.md) | repository documentation |
 | [`manuscript/03_methods.md`](manuscript/03_methods.md) | repository documentation |
-| [`manuscript/03_results.md`](manuscript/03_results.md) | repository documentation |
-| [`manuscript/04_discussion.md`](manuscript/04_discussion.md) | repository documentation |
 | [`manuscript/04_results.md`](manuscript/04_results.md) | repository documentation |
 | [`manuscript/05_reproducibility.md`](manuscript/05_reproducibility.md) | repository documentation |
 | [`manuscript/06_limitations.md`](manuscript/06_limitations.md) | repository documentation |
@@ -54,14 +51,14 @@ A public, local-first archive of 943 pen-and-ink artworks (2009-2026) with enric
 | [`manuscript/figures/AGENTS.md`](manuscript/figures/AGENTS.md) | repository documentation |
 | [`manuscript/figures/README.md`](manuscript/figures/README.md) | repository documentation |
 | [`manuscript/output/reports/validation_report.md`](manuscript/output/reports/validation_report.md) | repository documentation |
-| [`manuscript/output/web/_combined_manuscript.md`](manuscript/output/web/_combined_manuscript.md) | repository documentation |
 | [`manuscript/preamble.md`](manuscript/preamble.md) | repository documentation |
 | [`repository-standard.md`](repository-standard.md) | repository documentation |
 | [`verification.md`](verification.md) | repository documentation |
 
 ## Manuscript and API
 
-- [manuscript/README.md](manuscript/README.md) — manuscript sources, validation and rendering
+- [Read the manuscript in order](manuscript/README.md#source-order) — sections, figures and bibliography
+- [Render and validate the manuscript](manuscript/README.md#render-and-validate)
 - [api/README.md](api/README.md) — API reference overview
 - [api/index.md](api/index.md) — generated API index
 - [releases/v1.0.0.md](releases/v1.0.0.md) — release notes

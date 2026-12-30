@@ -52,6 +52,7 @@ jobs:
         with:
           sparse-checkout: |
             scripts
+            docs
             tests
           persist-credentials: false
 
