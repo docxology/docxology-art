@@ -25,6 +25,7 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+from urllib.parse import quote
 
 import yaml
 
@@ -218,6 +219,19 @@ def _run_checked(command: list[str], *, cwd: Path, env: dict[str, str]) -> None:
         raise RuntimeError(f"command failed ({completed.returncode}): {' '.join(command)}\n{completed.stderr[-2000:]}")
 
 
+def _section_markdown(source: Path, out: Path) -> str:
+    """Keep the manuscript's figure and bibliography links valid after concatenation."""
+    def rebase(match: re.Match[str]) -> str:
+        target = source.parent / match[0]
+        return quote(Path(os.path.relpath(target, out)).as_posix())
+
+    return re.sub(
+        r"(?<=\]\()(?:figures/[^()\s?#]+|references\.bib)(?=[?#)])",
+        rebase,
+        source.read_text(encoding="utf-8").strip(),
+    )
+
+
 def render_manuscript(
     root: Path,
     output_dir: Path | None = None,
@@ -239,7 +253,7 @@ def render_manuscript(
 
     out = (Path(output_dir) if output_dir else root / DEFAULT_OUTPUT_DIR).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    combined = "\n\n".join((base / name).read_text(encoding="utf-8").strip() for name in names) + "\n"
+    combined = "\n\n".join(_section_markdown(base / name, out) for name in names) + "\n"
     combined_path = out / "_combined_manuscript.md"
     combined_path.write_text(combined, encoding="utf-8")
 

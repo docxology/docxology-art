@@ -13,19 +13,19 @@ the published version record is `https://zenodo.org/records/25024930`.
 
 The renderer assembles the files in lexicographic filename order:
 
-1. `00_abstract.md` — abstract and headline counts.
-2. `01_introduction.md` — scope, local-first rationale, and contributions.
-3. `02_data_and_archive.md` — source, metadata, renditions, temporal coverage, duplicate review, and file inventory.
-4. `03_methods.md` — acquisition, validation, embeddings, projections, clusters, metrics, and rendering.
-5. `04_results.md` — completeness, temporal profile, embedding structure, and duplicate evidence.
-6. `05_reproducibility.md` — environment, regeneration order, determinism, provenance, and validation boundaries.
-7. `06_limitations.md` — sampling, platform dependence, model limits, licensing, and preservation.
-8. `07_conclusion.md` — contribution, extensions, and release identity.
-9. `99_references.md` — bibliography section.
+1. [`00_abstract.md`](00_abstract.md) — abstract and headline counts.
+2. [`01_introduction.md`](01_introduction.md) — scope, local-first rationale, and contributions.
+3. [`02_data_and_archive.md`](02_data_and_archive.md) — source, metadata, renditions, temporal coverage, duplicate review, and file inventory.
+4. [`03_methods.md`](03_methods.md) — acquisition, validation, embeddings, projections, clusters, metrics, and rendering.
+5. [`04_results.md`](04_results.md) — completeness, temporal profile, embedding structure, and duplicate evidence.
+6. [`05_reproducibility.md`](05_reproducibility.md) — environment, regeneration order, determinism, provenance, and validation boundaries.
+7. [`06_limitations.md`](06_limitations.md) — sampling, platform dependence, model limits, licensing, and preservation.
+8. [`07_conclusion.md`](07_conclusion.md) — contribution, extensions, and release identity.
+9. [`99_references.md`](99_references.md) — bibliography section.
 
 `config.yaml` carries the title, author, DOI, repository, license, version,
 date, and render toggles. `preamble.md` supplies the XeLaTeX preamble.
-`references.bib` supplies every citation.
+[`references.bib`](references.bib) supplies every citation.
 
 ## Figures
 
@@ -35,9 +35,9 @@ uses those PNGs as inputs.
 
 | Label | File | Registry |
 |---|---|---|
-| `fig:embedding` | `figures/embedding-map.png` | `embedding-map.png` |
-| `fig:timeline` | `figures/timeline.png` | `timeline.png` |
-| `fig:resolution` | `figures/resolution.png` | `resolution.png` |
+| `fig:embedding` | [`figures/embedding-map.png`](figures/embedding-map.png) | `embedding-map.png` |
+| `fig:timeline` | [`figures/timeline.png`](figures/timeline.png) | `timeline.png` |
+| `fig:resolution` | [`figures/resolution.png`](figures/resolution.png) | `resolution.png` |
 
 `figures/figure_registry.json` carries the caption, generator, and required
 `metadata.alt_text` for each figure. The Markdown image blocks repeat the same
@@ -45,6 +45,12 @@ alternative text as `fig-alt` so that Pandoc HTML keeps it even before the
 registry is applied.
 
 ## Render and validate
+
+To read one Markdown file in the checkout, install the development dependencies
+and run `python3 scripts/render_manuscript.py --formats md` at the repository
+root. Open `output/manuscript/_combined_manuscript.md`. Its links lead back
+to the source figures and bibliography. The retained web Markdown is an
+intermediate file whose digest appears in the published render provenance.
 
 The manuscript uses the docxology/template standalone manuscript contract at
 template commit `f7cf79d74f8e460681f8b9f610f0a1833b0cdf65` (version 5.2.0).
